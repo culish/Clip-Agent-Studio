@@ -489,7 +489,9 @@ class Handler(BaseHTTPRequestHandler):
         self.remote.clear_fail(ip)
         cookie = f"{COOKIE}={self.remote.code}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax"
         if get("welcome") and not self.is_app:
-            return self._html(welcome_page(self.remote, APK_PATH.is_file()), 200, {"Set-Cookie": cookie})
+            ua = self.headers.get("User-Agent") or ""
+            return self._html(welcome_page(self.remote, APK_PATH.is_file(), iphone=bool(re.search(r"iPhone|iPad|iPod", ua))),
+                              200, {"Set-Cookie": cookie})
         self._redirect(nxt, {"Set-Cookie": cookie})
 
     def _redirect(self, location: str, headers: dict | None = None) -> None:

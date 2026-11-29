@@ -1,0 +1,78 @@
+# Membangun aplikasi iPhone (ClipAgent.ipa, belum ditandatangani) di Mac milik GitHub,
+# lalu menaruhnya di rilis "ios-latest". Pasang ke iPhone dengan Sideloadly/AltStore (lihat README).
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "android/assets/fonts/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang XcodeGen
+        run: brew install xcodegen
+
+      - name: Buat proyek Xcode
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (tanpa tanda tangan)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project ClipAgent.xcodeproj -scheme ClipAgent -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/ClipAgent.app
+
+      - name: Kemas IPA
+        working-directory: ios
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/ClipAgent.app Payload/
+          zip -qry ClipAgent.ipa Payload
+          ls -lh ClipAgent.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClipAgent-ipa
+          path: ios/ClipAgent.ipa
+          retention-days: 30
+
+      - name: Taruh di rilis ios-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Aplikasi Clip Agent untuk iPhone (build ${{ github.run_number }}, commit ${GITHUB_SHA::7}). File .ipa ini belum ditandatangani: pasang dengan Sideloadly atau AltStore memakai Apple ID Anda. Panduan: README, bagian Aplikasi iPhone."
+          if gh release view ios-latest >/dev/null 2>&1; then
+            gh release upload ios-latest ios/ClipAgent.ipa --clobber
+            gh release edit ios-latest --notes "$NOTES"
+          else
+            gh release create ios-latest ios/ClipAgent.ipa --title "Clip Agent iPhone (terbaru)" --notes "$NOTES" --latest=false
+          fi
+
+      - name: Simpan log build bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios/build.log
+          if-no-files-found: ignore

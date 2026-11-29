@@ -1,0 +1,5 @@
+ClipAgent.xcodeproj/
+ClipAgent/Info.plist
+build/
+Payload/
+*.ipa

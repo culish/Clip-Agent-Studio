@@ -348,6 +348,28 @@ APK ada di `android/ClipAgent.apk` (Android 7.0 ke atas). Aplikasi ini adalah **
 
 **Membangun ulang APK** (opsional, untuk pengembang): `python android/build_apk.py --android-jar android.jar --aapt2 aapt2 --bundletool bundletool-all.jar --dx dx.jar`. Kode sumbernya ada di `android/src`. Keystore penanda tangan (`android/keystore/clipagent-release.p12`, sandi `clipagent`) tidak disimpan di repo publik. Bila belum ada, skrip membuat keystore baru dengan `keytool`. Simpan cadangannya, karena APK dengan kunci berbeda tidak bisa memperbarui aplikasi yang sudah terpasang (harus uninstall dulu).
 
+## Aplikasi iPhone
+
+Aplikasi iPhone juga **remote**, sama seperti versi Android: unduhan, AI, dan render tetap berjalan di laptop. Fiturnya:
+- Tersambung dengan **memindai QR** di laptop.
+- Video yang diunduh langsung **tersimpan di Foto**.
+- Tombol **Buka link yang disalin di Studio**: salin link di YouTube (**Bagikan → Salin link**), buka Clip Agent, lalu ketuk tombol itu.
+- Dialog konfirmasi dan tombol salin bekerja seperti di laptop.
+
+**Mengunduh.** File `ClipAgent.ipa` dibangun otomatis oleh GitHub Actions setiap kali kode iPhone berubah. Unduh dari rilis **ios-latest** di halaman Releases repo ini. File ini belum ditandatangani, jadi perlu dipasang dengan Apple ID Anda.
+
+**Memasang dari Windows dengan Sideloadly**
+1. Pasang **iTunes** dan **iCloud** versi unduhan dari situs Apple, bukan versi Microsoft Store (copot dulu kalau sudah ada). Lalu pasang **Sideloadly** dari sideloadly.io.
+2. Sambungkan iPhone ke laptop dengan kabel. Buka kunci iPhone dan pilih **Percayai** (Trust) bila ditanya.
+3. Buka Sideloadly, seret `ClipAgent.ipa` ke jendelanya, isi Apple ID, lalu klik **Start**.
+4. Di iPhone, buka **Pengaturan → Umum → VPN & Manajemen Perangkat**, pilih Apple ID Anda, lalu **Percayai**.
+5. iOS 16 ke atas: buka **Pengaturan → Privasi & Keamanan → Mode Pengembang**, nyalakan, lalu mulai ulang iPhone dan konfirmasi.
+6. Buka **Clip Agent** di iPhone, ketuk **Pindai QR di laptop**, dan arahkan ke QR di tab **Pengaturan → Akses dari HP**. Saat diminta, izinkan akses **jaringan lokal**.
+
+**Masa berlaku.** Dengan Apple ID gratis, aplikasi berlaku **7 hari**, lalu harus dipasang ulang lewat Sideloadly. Fitur pembaruan otomatis Sideloadly bisa melakukannya di latar belakang. Apple ID gratis juga dibatasi 3 aplikasi pasangan sendiri sekaligus. Dengan akun Apple Developer berbayar (US$99/tahun), aplikasi berlaku setahun.
+
+**Membangun sendiri di Mac** (opsional): `brew install xcodegen`, lalu `cd ios && xcodegen generate`, buka `ClipAgent.xcodeproj` di Xcode, pilih tim Anda di *Signing & Capabilities*, dan jalankan ke iPhone. Kodenya (Swift, iOS 15 ke atas) ada di `ios/ClipAgent`.
+
 ## Cek frame dan atur panjang klip
 
 Tiap klip hasil Auto clip punya tombol **Cek frame & durasi** (juga di **Klip saya** dan di tab **Kreatif**). Bagian ini memakai cara kerja [AutoClip](https://github.com/zhouxiaoka/autoclip) (lisensi MIT) yang diadaptasi untuk transkrip per kata Clip Agent:

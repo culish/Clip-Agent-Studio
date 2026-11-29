@@ -130,6 +130,10 @@ class Remote:
         return (f"intent://pair?server={quote(self.server_addr)}&code={quote(self.code)}"
                 f"#Intent;scheme=clipagent;package={APP_PACKAGE};S.browser_fallback_url={fallback};end")
 
+    def ios_link(self) -> str:
+        """Tautan aplikasi iPhone (skema clipagent://): menyimpan alamat dan kode akses di aplikasi."""
+        return f"clipagent://pair?server={quote(self.server_addr)}&code={quote(self.code)}"
+
     def qr_svg(self) -> str:
         if not self.enabled:
             return ""
@@ -181,7 +185,14 @@ def login_page(error: str = "", next_path: str = "/") -> bytes:
 <script>if (window.ClipAgentApp) document.getElementById("chg").hidden = false;</script>""")
 
 
-def welcome_page(remote: Remote, has_apk: bool) -> bytes:
+def welcome_page(remote: Remote, has_apk: bool, iphone: bool = False) -> bytes:
+    if iphone:                                           # iPhone/iPad: aplikasi iPhone (dipasang lewat Sideloadly)
+        return page(f"""<h1>HP sudah terhubung ke laptop</h1>
+<p class="muted">Pakai Clip Agent lewat aplikasi iPhone atau langsung di Safari ini.</p>
+<a class="btn primary" href="{html.escape(remote.ios_link())}">Buka di aplikasi Clip Agent</a>
+<a class="btn" href="/">Lanjut di Safari</a>
+<p class="muted">Belum punya aplikasinya? Lihat README, bagian <b>Aplikasi iPhone</b>. Di dalam aplikasi, ketuk
+<b>Pindai QR di laptop</b> untuk tersambung.</p>""")
     apk = ('<a class="btn" href="/app/ClipAgent.apk">Unduh aplikasi Android (APK)</a>'
            '<p class="muted">Setelah terpasang, pindai QR di laptop sekali lagi lalu pilih '
            '"Buka di aplikasi".</p>') if has_apk else ""
