@@ -625,6 +625,72 @@ fieldset.keys { border-top: 1px solid var(--line); padding-top: 14px; gap: 12px;
 .rl-recent img { width: 54px; height: 76px; object-fit: cover; border-radius: 6px; }
 .callout.warn { border: 1px solid var(--warn); border-radius: var(--r-md); padding: 12px 14px; background: var(--panel); line-height: 1.5; }
 .rl-recent small { color: var(--ink-2); display: block; }
+.rl-recent [aria-current="true"] { border-color: var(--violet); box-shadow: 0 0 0 2px var(--violet-soft); }
+/* ---------- motion bertahap */
+.ms-recipes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.ms-sw { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.ms-sw .s { position: absolute; left: 9%; top: 16%; width: 56%; height: 52%; border-radius: 6px; }
+.ms-sw .a { position: absolute; right: 10%; top: 20%; width: 22%; aspect-ratio: 1; border-radius: 50%; }
+.ms-sw .b { position: absolute; left: 9%; bottom: 12%; width: 44%; height: 9%; border-radius: 99px; }
+.ms-sw .h { position: absolute; left: 15%; top: 25%; font-weight: 800; font-size: 17px; line-height: 1; }
+.ms-sw.auto, .ms-sw.pic { display: grid; place-items: center; background: var(--sunk); color: var(--violet); }
+.ms-sw.auto .ico, .ms-sw.pic .ico { width: 30px; height: 30px; }
+.ms-sw.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ms-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ms-head h2 { max-width: 34ch; font-size: 26px; }
+#msBrief { display: grid; gap: 26px; }
+.ms-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.ms-steps li { flex: 1 1 0; min-width: 96px; }
+.ms-steps button { width: 100%; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--r-sm); padding: 7px 10px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 42px; transition: border-color var(--dur), box-shadow var(--dur); }
+.ms-steps button:hover:not([disabled]) { border-color: var(--ink-2); }
+.ms-steps .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; flex: none; }
+.ms-steps .done .n { background: var(--good); color: var(--panel); }
+.ms-steps [aria-current="step"] { border-color: var(--violet); color: var(--ink); box-shadow: 0 0 0 2px var(--violet-soft); }
+.ms-steps [aria-current="step"] .n { background: var(--violet); color: var(--violet-ink); }
+.ms-steps button[disabled] { opacity: .55; cursor: not-allowed; }
+.ms-thread { display: grid; gap: 10px; max-height: 380px; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunk); align-content: start; }
+.ms-msg { max-width: min(82%, 640px); padding: 9px 12px; border-radius: 14px; line-height: 1.45; font-size: 14.5px; overflow-wrap: anywhere; }
+.ms-msg .x { white-space: pre-wrap; }
+.ms-msg.ai { background: var(--panel); border: 1px solid var(--line); justify-self: start; border-bottom-left-radius: 4px; }
+.ms-msg.me { background: var(--violet); color: var(--violet-ink); justify-self: end; border-bottom-right-radius: 4px; }
+.ms-msg img { display: block; max-width: 160px; border-radius: 8px; margin-top: 6px; }
+.ms-msg .t { display: block; font-size: 11.5px; opacity: .75; margin-top: 4px; }
+.ms-msg .btn { margin-top: 8px; }
+.ms-stage { display: grid; gap: 14px; }
+.ms-compose { display: flex; gap: 8px; align-items: flex-end; }
+.ms-compose .field { flex: 1; }
+.ms-compose textarea { min-height: 46px; }
+.ms-concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.ms-concept { border: 2px solid var(--line); border-radius: var(--r-md); background: var(--panel); padding: 14px; display: grid; gap: 8px; align-content: start; }
+.ms-concept[aria-current="true"] { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); }
+.ms-concept h4 { margin: 0; font-size: 16px; line-height: 1.25; }
+.ms-concept .hook { font-weight: 700; }
+.ms-concept ol { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); display: grid; gap: 2px; }
+.ms-concept .btn { justify-self: start; margin-top: 4px; }
+.ms-chip { display: inline-flex; gap: 7px; align-items: center; font-size: 12.5px; font-weight: 700; padding: 3px 10px 3px 6px; border-radius: 99px; background: var(--sunk); justify-self: start; }
+.ms-dots { display: inline-flex; } .ms-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); margin-right: -3px; }
+.ms-stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.ms-stills.wide { max-width: 100%; }
+.ms-stills figure { margin: 0; display: grid; gap: 4px; }
+.ms-stills img { width: 100%; border-radius: var(--r-sm); border: 1px solid var(--line); display: block; background: var(--sunk); }
+.ms-stills figcaption { font-size: 12px; color: var(--ink-2); }
+.ms-tbl td textarea, .ms-tbl td input { width: 100%; font-size: 14px; min-height: 38px; }
+.ms-tbl td textarea { min-height: 70px; }
+.ms-voice { display: grid; gap: 8px; }
+.ms-voice > div { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(160px, 260px); gap: 10px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.ms-voice audio { width: 100%; height: 36px; }
+.ms-out { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ms-out video { width: 100%; border-radius: var(--r-md); background: #000; display: block; }
+.ms-vers { display: grid; gap: 6px; }
+.ms-vers > div { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; background: var(--panel); }
+.ms-vers > div[aria-current="true"] { border-color: var(--violet); box-shadow: 0 0 0 2px var(--violet-soft); }
+.ms-vers b { font-size: 13.5px; } .ms-vers small { display: block; color: var(--ink-2); font-size: 12px; }
+@media (max-width: 760px) {
+  .ms-out { grid-template-columns: 1fr; } .ms-out video { max-width: 320px; }
+  .ms-steps li { min-width: calc(33% - 6px); }
+  .ms-voice > div { grid-template-columns: 24px minmax(0, 1fr); } .ms-voice audio { grid-column: 2; }
+  .ms-stills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
 @media (max-width: 900px) { .rl-layout { grid-template-columns: 1fr; } .rl-out { grid-template-columns: 1fr; } .rl-out video { max-width: 280px; } }
 .fl-view { display: grid; gap: 14px; min-width: 0; }
 .fl-view video { width: 100%; max-height: 520px; background: #000; border-radius: var(--r-md); }
@@ -905,7 +971,7 @@ fieldset.keys { border-top: 1px solid var(--line); padding-top: 14px; gap: 12px;
           <div class="presets tema-grid mo-grid" id="nMotion" role="radiogroup" aria-label="Gaya Motion AI" hidden></div></div>
         <div class="grid3">
           <label class="field"><span>Durasi</span><select id="nLength"></select></label>
-          <label class="field"><span>Format</span><select id="nAspect"><option value="9:16">9:16 Shorts/Reels/TikTok</option><option value="16:9">16:9 YouTube biasa</option></select></label>
+          <label class="field"><span>Format</span><select id="nAspect"><option value="9:16">9:16 Shorts/Reels/TikTok</option><option value="16:9">16:9 YouTube biasa</option><option value="1:1">1:1 persegi (feed)</option></select></label>
           <label class="field"><span>Penonton & bahasa</span><select id="nAudience"><option value="us">AS, bahasa Inggris</option><option value="id">Indonesia</option></select></label>
           <label class="field"><span>Karakter</span><select id="nChar"></select></label>
           <label class="field" style="grid-column:span 2"><span>Sudut pandang / arahan (opsional)</span><input type="text" id="nAngle" placeholder="mis. jelaskan untuk pemula, beri 3 tips praktis"></label>
@@ -992,6 +1058,50 @@ fieldset.keys { border-top: 1px solid var(--line); padding-top: 14px; gap: 12px;
     <button type="button" data-mode="reels" aria-pressed="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>Reels viral<span class="fl-sub"> · 11 format</span></span></button>
     <button type="button" data-mode="film" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-film"/></svg><span>Film 99 gaya<span class="fl-sub"> · agen coding</span></span></button>
     <button type="button" data-mode="a3" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cube"/></svg><span>Animasi 3D<span class="fl-sub"> · Blender</span></span></button>
+    <button type="button" data-mode="ms" aria-pressed="false"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>Motion bertahap<span class="fl-sub"> · lewat obrolan</span></span></button>
+  </div>
+  <div id="msWrap" hidden>
+    <div class="radar-head">
+      <div style="display:grid;gap:8px">
+        <h1 style="max-width:24ch">Motion graphics bertahap, lewat obrolan</h1>
+        <p class="muted" style="max-width:82ch">Tulis brief, pilih satu dari 3 konsep AI, lalu setujui tiap langkah: <b>uji gaya adegan 1</b> (belum memakai kredit suara) → <b>naskah per adegan</b> → <b>suara</b> → <b>animasi semua adegan</b> → MP4. Setelah jadi, revisi cukup satu kalimat seperti "perpendek adegan 3" atau "suaranya lebih santai". Setiap video tersimpan sebagai versi yang bisa dipulihkan, dan format 9:16, 16:9, atau 1:1 bisa dibuat dari naskah yang sama.</p>
+      </div>
+    </div>
+    <div class="rl-layout">
+      <div class="rl-main">
+        <div id="msBrief">
+          <section class="mk-panel">
+            <h3>1. Brief</h3>
+            <label class="field"><span>Ide atau brief video</span><textarea id="msIdea" rows="4" maxlength="4000" placeholder="mis. Jelaskan kenapa kopi bikin melek tapi teh bikin tenang, untuk mahasiswa yang sering begadang"></textarea></label>
+            <label class="field"><span>Penonton dan tujuan (opsional)</span><input type="text" id="msAud" maxlength="300" placeholder="mis. pemilik UMKM, ingin mereka klik tautan di bio"></label>
+          </section>
+          <section class="mk-panel">
+            <h3>2. Gaya visual</h3>
+            <div class="rl-grid ms-recipes" id="msRecipes" role="radiogroup" aria-label="Resep gaya visual"></div>
+            <input type="file" id="msImgFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <p class="small muted" id="msRecipeNote" style="margin:0"></p>
+          </section>
+          <section class="mk-panel">
+            <h3>3. Format dan suara</h3>
+            <div class="grid3">
+              <label class="field"><span>Durasi</span><select id="msLen"></select></label>
+              <label class="field"><span>Format</span><select id="msAspect"><option value="9:16">9:16 (Shorts, Reels, TikTok)</option><option value="16:9">16:9 (YouTube)</option><option value="1:1">1:1 (feed Instagram, Facebook)</option></select></label>
+              <label class="field"><span>Bahasa</span><select id="msLang"><option value="id">Bahasa Indonesia</option><option value="us">English (AS)</option></select></label>
+              <label class="field"><span>Mesin suara</span><select id="msVEngine"></select></label>
+              <label class="field"><span>Suara</span><select id="msVoice"></select></label>
+              <label class="field"><span>Penulis AI (konsep, naskah, kode animasi)</span><select id="msEngine"></select></label>
+            </div>
+            <div class="row" style="flex-wrap:wrap;gap:6px 20px">
+              <label class="switch"><input type="checkbox" id="msSfx" checked><span>Efek suara per adegan <span class="muted" id="msSfxNote"></span></span></label>
+              <label class="switch"><input type="checkbox" id="msCap"><span>Caption kata per kata</span></label>
+            </div>
+            <div class="row" style="flex-wrap:wrap"><button class="btn primary" type="button" id="msStart">Mulai: usulkan 3 konsep</button><span class="small muted" id="msStartNote"></span></div>
+          </section>
+        </div>
+        <div id="msProj" hidden></div>
+      </div>
+      <aside class="mk-panel rl-side"><div class="row" style="justify-content:space-between"><h3>Proyek motion saya</h3><button class="btn small" type="button" id="msNew">Baru</button></div><div id="msRecent" class="rl-recent"></div></aside>
+    </div>
   </div>
   <div id="a3Wrap" hidden>
     <div class="radar-head">
@@ -1512,6 +1622,7 @@ fieldset.keys { border-top: 1px solid var(--line); padding-top: 14px; gap: 12px;
         <small class="muted">Login YouTube dulu di browser yang dipilih. Di Windows pakai Firefox: Chrome, Edge, dan Brave versi baru mengenkripsi cookies sehingga tidak bisa dibaca.</small></label>
       <fieldset class="keys"><legend class="label">Kunci API tambahan (opsional)</legend>
         <label class="field"><span>Gemini API key untuk suara, gambar, dan video AI <span class="muted" data-key="GEMINI_API_KEY"></span></span><input type="password" data-env="GEMINI_API_KEY" placeholder="Biarkan kosong bila tidak diubah"></label>
+        <label class="field"><span>ElevenLabs API key untuk suara dan efek suara <span class="muted" data-key="ELEVENLABS_API_KEY"></span></span><input type="password" data-env="ELEVENLABS_API_KEY" placeholder="elevenlabs.io → Profile → API keys (ada paket gratis)"></label>
         <label class="field"><span>Pixabay API key untuk video dan foto stok gratis <span class="muted" data-key="PIXABAY_API_KEY"></span></span><input type="password" data-env="PIXABAY_API_KEY" placeholder="pixabay.com/api/docs (daftar gratis)"></label>
         <label class="field"><span>Pexels API key (opsional, bila sudah punya) <span class="muted" data-key="PEXELS_API_KEY"></span></span><input type="password" data-env="PEXELS_API_KEY" placeholder="pexels.com/api"></label>
         <label class="field"><span>YouTube Data API key untuk riset viral yang lebih lengkap <span class="muted" data-key="YOUTUBE_API_KEY"></span></span><input type="password" data-env="YOUTUBE_API_KEY" placeholder="console.cloud.google.com"></label>
@@ -2002,10 +2113,11 @@ function crJob(box, body, label, onDone, existingId) {
     if (j.status === "error") { q("err").hidden = false; q("err").textContent = j.error; }
     if (["queued", "running"].includes(j.status)) setTimeout(tick, 1000);
     else if (j.status === "done") { onDone && onDone(j); }
+    else box.onEnd && box.onEnd(j);
   };
   if (existingId) { id = existingId; tick(); return; }
   api("/api/jobs", { method: "POST", body }).then(j => { id = j.id; tick(); })
-    .catch(e => { q("err").hidden = false; q("err").textContent = e.message; q("cancel").hidden = true; q("stage").textContent = "Gagal"; });
+    .catch(e => { q("err").hidden = false; q("err").textContent = e.message; q("cancel").hidden = true; q("stage").textContent = "Gagal"; box.onEnd && box.onEnd(null); });
 }
 async function initCreative(select) {
   let items = [];
@@ -3025,25 +3137,27 @@ function renderSettingsMk() {
   const ch = MK.chars.find(c => c.id === st.character);
   const engine = ch?.voice_engine || st.voice_engine;
   const voices = m.voices[engine] || {};
-  const engines = { gemini: "Gemini" + (m.engines.gemini ? "" : " (butuh API key)"), edge: "Edge, gratis" + (m.engines.edge ? "" : " (belum terpasang)") };
+  const engines = { gemini: "Gemini" + (m.engines.gemini ? "" : " (butuh API key)"), edge: "Edge, gratis" + (m.engines.edge ? "" : " (belum terpasang)"),
+    elevenlabs: "ElevenLabs" + (m.engines.elevenlabs ? "" : " (butuh API key)") };
   const presets = Object.fromEntries(Object.entries(m.presets).map(([k, v]) => [k, v.name]));
   const themed = !!m.themes?.[st.theme];
   const themeOpts = { "": "Tanpa tema", ...Object.fromEntries(Object.entries(m.themes || {}).map(([k, v]) => [k, v.name])) };
   $("#pSettings").innerHTML = `
     <label class="field"><span>Tema video</span><select data-s="theme">${optHtml(themeOpts, st.theme || "")}</select></label>
     <label class="field"><span>Karakter</span><select data-s="character"><option value="">Tanpa karakter</option>${MK.chars.map(c => `<option value="${c.id}" ${c.id === st.character ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <label class="switch"><input type="checkbox" data-s="sfx" ${st.sfx ? "checked" : ""}><span>Efek suara per adegan${m.engines.elevenlabs ? " (ElevenLabs)" : " (bawaan)"}</span></label>
     <label class="field"><span>Mesin suara</span><select data-s="voice_engine" ${ch ? "disabled title=\"Mengikuti karakter\"" : ""}>${optHtml(engines, engine)}</select></label>
     <label class="field"><span>Suara</span><select data-s="voice"><option value="">${ch?.voice ? "Suara karakter (" + esc(ch.voice) + ")" : "Bawaan"}</option>${optHtml(Object.fromEntries(Object.entries(voices).map(([k, d]) => [k, engine === "gemini" ? `${k}, ${d}` : d])), st.voice)}</select></label>
     <label class="field"><span>Gaya bicara</span><input type="text" data-s="voice_style" maxlength="120" value="${esc(st.voice_style)}" placeholder="mis. energetic and friendly"></label>
     <label class="field"><span>Visual default</span><select data-s="visual">${optHtml(visualChoices(), st.visual)}</select></label>
-    ${usesMotion() ? `<label class="field"><span>Gaya Motion AI</span><select data-s="motion_style">${optHtml(Object.fromEntries(Object.entries(m.motion.styles).map(([k, v]) => [k, v.name])), st.motion_style)}</select></label>
+    ${usesMotion() ? `<label class="field"><span>Gaya Motion AI</span><select data-s="motion_style">${optHtml({ ...Object.fromEntries(Object.entries(m.motion.styles).map(([k, v]) => [k, (v.group === "resep" ? "Resep: " : "") + v.name])), ...(st.motion_custom ? { custom: "Gaya sendiri: " + st.motion_custom.name } : {}) }, st.motion_style)}</select></label>
     <label class="field"><span>Penulis kode animasi</span><select data-s="motion_engine">${optHtml(Object.fromEntries(Object.entries(m.motion.engines).map(([k, v]) => [k, (m.motion.agents || {})[k] && !m.motion.agents[k].found ? v + " (belum terpasang)" : v])), st.motion_engine)}</select></label>` : ""}
     <label class="field"><span>Gaya gambar AI${themed ? " (ikut tema)" : ch ? " (ikut karakter)" : ""}</span><select data-s="art" ${ch || themed ? "disabled" : ""}>${optHtml(m.art_styles, ch?.art || st.art)}</select></label>
     <label class="field"><span>Gaya video & caption${themed ? " (diatur tema)" : ""}</span><select data-s="preset" ${themed ? "disabled" : ""}>${optHtml(presets, st.preset)}</select></label>
     <label class="field"><span>Musik</span><select data-s="music">${optHtml(m.music, st.music)}</select></label>
     <label class="field"><span>Suasana musik otomatis</span><select data-m="mood">${optHtml(m.moods, MK.proj.script.mood)}</select></label>
     <label class="field"><span>Volume musik: <b class="num" data-k="vol">${Math.round(st.music_volume * 100)}%</b></span><input type="range" min="0" max="0.8" step="0.05" data-s="music_volume" value="${st.music_volume}"></label>
-    <label class="field"><span>Format</span><select data-s="aspect">${optHtml({ "9:16": "9:16 vertikal", "16:9": "16:9 horizontal" }, st.aspect)}</select></label>
+    <label class="field"><span>Format</span><select data-s="aspect">${optHtml({ "9:16": "9:16 vertikal", "16:9": "16:9 horizontal", "1:1": "1:1 persegi (feed)" }, st.aspect)}</select></label>
     <label class="field"><span>Penonton</span><select data-s="audience">${optHtml({ us: "AS, bahasa Inggris", id: "Indonesia" }, st.audience)}</select></label>
     <div class="row" style="gap:14px;grid-column:1/-1">
       <label class="switch"><input type="checkbox" data-s="captions" ${st.captions ? "checked" : ""}><span class="small">Caption</span></label>
@@ -4254,10 +4368,10 @@ const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } 
 function flMode(mode) {
   store.set("clipagent.film.mode", mode);
   $$("#flMode [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  $("#rlWrap").hidden = mode !== "reels"; $("#flWrap").hidden = mode !== "film"; $("#a3Wrap").hidden = mode !== "a3";
-  if (mode === "reels") initReels(); else if (mode === "a3") initA3(); else initFilm(true);
+  $("#rlWrap").hidden = mode !== "reels"; $("#flWrap").hidden = mode !== "film"; $("#a3Wrap").hidden = mode !== "a3"; $("#msWrap").hidden = mode !== "ms";
+  if (mode === "reels") initReels(); else if (mode === "a3") initA3(); else if (mode === "ms") initMs(); else initFilm(true);
 }
-function filmTab() { const m = store.get("clipagent.film.mode", "reels"); flMode(["film", "a3"].includes(m) ? m : "reels"); }
+function filmTab() { const m = store.get("clipagent.film.mode", "reels"); flMode(["film", "a3", "ms"].includes(m) ? m : "reels"); }
 $("#flMode").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) flMode(b.dataset.mode); });
 /* ------------------------------------------------------------ animasi 3D (Blender) */
 const A3 = { data: null, src: store.get("clipagent.a3.src", "topic"), style: store.get("clipagent.a3.style", "studio"), view: null };
@@ -4381,6 +4495,263 @@ $("#a3Recent").addEventListener("click", async e => {
   const b = e.target.closest("[data-i]"); if (!b) return;
   const r = (A3.data.recent || [])[+b.dataset.i]; if (!r) return;
   try { a3Show(await api(`/api/anim3d/plan?project=${encodeURIComponent(r.project)}`)); } catch (err) { toast(err.message, true); }
+});
+/* ------------------------------------------------------------ motion bertahap (tab Film) */
+const MS = { meta: null, pid: store.get("clipagent.ms.pid", ""), view: null, recipe: store.get("clipagent.ms.recipe", "auto"), img: "", busy: false };
+const MS_HINT = { concepts: "mis. konsepnya lebih lucu, untuk ibu rumah tangga", style: "mis. latar lebih gelap, ikonnya lebih besar",
+  script: "mis. perpendek adegan 3, nadanya lebih santai", voice: "mis. suaranya lebih santai dan hangat", video: "mis. perpendek adegan 3, musiknya lebih pelan" };
+const MS_JOB = { concepts: "ms_concepts", style: "ms_style", script: "ms_revise", voice: "ms_revise", video: "ms_revise" };
+const MS_ASPECT = { "9:16": "9:16 vertikal", "16:9": "16:9 lebar", "1:1": "1:1 persegi" };
+const msDots = st => `<span class="ms-dots" aria-hidden="true">${[st.bg, st.accent, st.accent2].map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>`;
+async function initMs() {
+  try { MS.meta = await api("/api/mstudio"); } catch (e) { toast(e.message, true); return; }
+  await studioMeta();
+  msRecent();
+  if (MS.view && MS.view.id === MS.pid) return msRender();
+  if (MS.pid && MS.meta.items.some(x => x.id === MS.pid)) msOpen(MS.pid); else msBrief();
+}
+function msBrief() {
+  MS.pid = ""; MS.view = null; store.set("clipagent.ms.pid", "");
+  $("#msBrief").hidden = false; $("#msProj").hidden = true;
+  const m = MS.meta, S = STUDIO || { engines: {}, voices: {}, motion: { engines: {}, agents: {} } };
+  $("#msLen").innerHTML = m.lengths.map(n => `<option value="${n}" ${n === 30 ? "selected" : ""}>${n} detik</option>`).join("");
+  const eng = { edge: "Edge, gratis" + (S.engines.edge ? "" : " (belum terpasang)"), gemini: "Gemini" + (S.engines.gemini ? "" : " (butuh API key)"),
+    elevenlabs: "ElevenLabs" + (S.engines.elevenlabs ? "" : " (butuh API key)") };
+  const wantV = store.get("clipagent.ms.vengine", S.engines.elevenlabs ? "elevenlabs" : S.engines.gemini ? "gemini" : "edge");
+  $("#msVEngine").innerHTML = optHtml(eng, wantV); msVoices();
+  const ag = S.motion.agents || {};
+  $("#msEngine").innerHTML = Object.entries(S.motion.engines || { auto: "Otomatis" }).map(([k, v]) => { const off = ag[k] && !ag[k].found;
+    return `<option value="${esc(k)}" ${off ? "disabled" : ""}>${esc(v)}${off ? " (belum terpasang)" : ag[k] ? " ✓" : ""}</option>`; }).join("");
+  const wantE = store.get("clipagent.ms.engine", "auto"); if ([...$("#msEngine").options].some(o => o.value === wantE && !o.disabled)) $("#msEngine").value = wantE;
+  $("#msSfxNote").textContent = S.engines.elevenlabs ? "(ElevenLabs)" : "(bawaan, gratis)";
+  msRecipes(); msStartNote();
+}
+function msVoices() {
+  const e = $("#msVEngine").value, v = (STUDIO?.voices || {})[e] || {};
+  $("#msVoice").innerHTML = `<option value="">Bawaan</option>` + optHtml(Object.fromEntries(Object.entries(v).map(([k, d]) => [k, e === "gemini" ? `${k}, ${d}` : d])), "");
+}
+function msRecipes() {
+  const r = MS.meta.recipes;
+  const card = (k, sw, name, desc) => `<button type="button" class="rl-card" data-recipe="${k}" aria-pressed="${MS.recipe === k}">${sw}<b>${esc(name)}</b><span>${esc(desc)}</span></button>`;
+  $("#msRecipes").innerHTML = card("auto", `<span class="ms-sw auto">${ico("sparkles")}</span>`, "AI pilihkan", "Gaya dipilih per konsep sesuai isi")
+    + Object.entries(r).map(([k, v]) => card(k, `<span class="ms-sw" style="background:${esc(v.bg)}"><span class="s" style="background:${esc(v.surface)}"></span>
+      <span class="h" style="color:${esc(v.ink)}">Aa</span><span class="a" style="background:${esc(v.accent)}"></span><span class="b" style="background:${esc(v.accent2)}"></span></span>`, v.name, v.desc)).join("")
+    + card("image", `<span class="ms-sw pic">${MS.img ? `<img src="${esc(MS.img)}" alt="Gambar contoh">` : ico("image")}</span>`, "Dari gambar contoh",
+      MS.img ? "Klik untuk mengganti gambar" : "Unggah gambar; warna dan gayanya ditiru");
+  $("#msRecipeNote").textContent = MS.recipe === "image" ? "Palet warna diambil dari gambar. Gaya gambarnya dibaca Gemini (bila GEMINI_API_KEY diisi) atau Claude Code (bila terpasang)."
+    : MS.recipe === "auto" ? "Setiap konsep membawa resep gaya yang paling cocok. Anda tetap melihat uji gayanya sebelum suara dibuat." : "";
+}
+$("#msRecipes").addEventListener("click", e => {
+  const b = e.target.closest("[data-recipe]"); if (!b) return;
+  if (b.dataset.recipe === "image" && (!MS.img || MS.recipe === "image")) { $("#msImgFile").click(); return; }
+  MS.recipe = b.dataset.recipe; store.set("clipagent.ms.recipe", MS.recipe === "image" ? "auto" : MS.recipe); msRecipes(); msStartNote();
+});
+$("#msImgFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 12e6) return toast("Gambar terlalu besar (maks. 12 MB).", true);
+  try { MS.img = await readDataUrl(f); } catch (err) { return toast(err.message, true); }
+  if (MS.view) {                                         // proyek terbuka: ganti gaya dari gambar ini, lalu uji ulang
+    try { MS.view = await api(`/api/mstudio/${MS.view.id}/image`, { method: "POST", body: { image: MS.img } }); msRender(); msRun("ms_style"); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
+  MS.recipe = "image"; msRecipes(); msStartNote();
+});
+["msVEngine", "msEngine"].forEach(id => $("#" + id).addEventListener("change", () => { store.set("clipagent.ms." + id.slice(2).toLowerCase(), $("#" + id).value); if (id === "msVEngine") msVoices(); }));
+$("#msIdea").addEventListener("input", msStartNote);
+function msStartNote() {
+  const short = $("#msIdea").value.trim().length < 5;
+  $("#msStart").disabled = short || MS.busy;
+  $("#msStartNote").textContent = short ? "Tulis ide atau brief-nya dulu." : MS.recipe === "image" && !MS.img ? "Pilih gambar contohnya dulu."
+    : "AI mengusulkan 3 konsep (±1 menit). Belum ada suara atau render yang dibuat.";
+  if (MS.recipe === "image" && !MS.img) $("#msStart").disabled = true;
+}
+$("#msStart").addEventListener("click", async () => {
+  const body = { idea: $("#msIdea").value.trim(), audience_note: $("#msAud").value.trim(), length: +$("#msLen").value, aspect: $("#msAspect").value,
+    audience: $("#msLang").value, recipe: MS.recipe, voice_engine: $("#msVEngine").value, voice: $("#msVoice").value, engine: $("#msEngine").value,
+    sfx: $("#msSfx").checked, captions: $("#msCap").checked, image: MS.recipe === "image" ? MS.img : "" };
+  $("#msStart").disabled = true;
+  try { MS.view = await api("/api/mstudio", { method: "POST", body }); }
+  catch (e) { toast(e.message, true); msStartNote(); return; }
+  MS.pid = MS.view.id; store.set("clipagent.ms.pid", MS.pid); $("#msIdea").value = ""; $("#msAud").value = "";
+  msRender(); msRecentReload(); msRun("ms_concepts");
+});
+$("#msNew").addEventListener("click", () => { if (MS.busy) return toast("Tunggu proses yang berjalan selesai.", true); msBrief(); $("#msIdea").focus(); });
+async function msRecentReload() { try { MS.meta.items = (await api("/api/mstudio")).items; msRecent(); } catch {} }
+function msRecent() {
+  const items = MS.meta.items || [], names = Object.fromEntries(MS.meta.steps.map(s => [s.id, s.name]));
+  $("#msRecent").innerHTML = items.length ? items.map(r => `<button type="button" data-pid="${esc(r.id)}" ${r.id === MS.pid ? 'aria-current="true"' : ""} style="grid-template-columns:1fr">
+    <span><b>${esc(r.title || "Tanpa judul")}</b><small>${esc(names[r.step] || r.step)} · ${esc(r.aspect || "")}${r.versions ? ` · ${r.versions} versi` : ""}</small></span></button>`).join("")
+    : `<p class="small muted">Proyek motion Anda muncul di sini. Semuanya juga bisa dibuka di Buat video.</p>`;
+}
+$("#msRecent").addEventListener("click", e => { const b = e.target.closest("[data-pid]"); if (!b) return; if (MS.busy) return toast("Tunggu proses yang berjalan selesai.", true); msOpen(b.dataset.pid); });
+async function msOpen(pid) {
+  try { MS.view = await api("/api/mstudio/" + pid); } catch (e) { toast(e.message, true); msBrief(); return; }
+  MS.pid = pid; store.set("clipagent.ms.pid", pid); msRender(); msRecent();
+}
+function msCanOpen(v, step) {                          // langkah berikutnya bisa dibuka bila datanya sudah ada
+  const ms = v.ms;
+  return { concepts: true, style: ms.concept != null, script: !!ms.style_test.approved, voice: !!(ms.voice.files || []).length, video: !!ms.video }[step];
+}
+function msRender() {
+  const v = MS.view, ms = v.ms, steps = MS.meta.steps, cur = steps.findIndex(s => s.id === ms.step);
+  $("#msBrief").hidden = true; $("#msProj").hidden = false;
+  const title = v.script.title || ms.brief.idea;
+  $("#msProj").innerHTML = `<section class="mk-panel">
+    <div class="ms-head"><div style="display:grid;gap:4px"><h2>${esc(title.slice(0, 90))}</h2>
+      <span class="small muted">${esc(MS_ASPECT[v.settings.aspect] || v.settings.aspect)} · ${v.settings.length} detik · gaya ${esc(ms.style_name)}</span></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-ms="editor">${ico("pencil")}Buka di Buat video</button>
+      <button class="btn small ghost" type="button" data-ms="delete">Hapus</button></div></div>
+    <ol class="ms-steps" aria-label="Langkah">${steps.map((s, i) => `<li><button type="button" data-goto="${s.id}" class="${i < cur ? "done" : ""}" ${s.id === ms.step ? 'aria-current="step"' : ""}
+      ${msCanOpen(v, s.id) || i <= cur ? "" : "disabled"}><span class="n">${i < cur ? "✓" : i + 1}</span>${esc(s.name)}</button></li>`).join("")}</ol>
+    <div class="ms-thread" id="msThread" role="log" aria-live="polite" aria-label="Obrolan">${ms.chat.map(m => `<div class="ms-msg ${m.who === "me" ? "me" : "ai"}"><span class="x">${esc(m.text)}</span>`
+      + (m.image_url ? `<img src="${esc(m.image_url)}" alt="Gambar contoh">` : "") + (m.variant ? `<button class="btn small" type="button" data-open="${esc(m.variant)}">Buka proyek format baru</button>` : "")
+      + `<span class="t">${esc((m.t || "").slice(11, 16))}${m.version ? ` · versi ${m.version}` : ""}</span></div>`).join("")}</div>
+    <div class="ms-stage" id="msStage">${msStage(v)}</div>
+    <div class="crjob" id="msJob" hidden></div>
+    <form class="ms-compose" id="msForm"><label class="field"><span class="small">Minta perubahan (satu kalimat cukup)</span>
+      <textarea id="msText" rows="1" maxlength="600" placeholder="${esc(MS_HINT[ms.step] || "")}"></textarea></label>
+      <button class="btn primary" type="submit" id="msSend">${ico("send")}Kirim</button></form></section>`;
+  const th = $("#msThread"); th.scrollTop = th.scrollHeight;
+  msLock(MS.busy);
+}
+function msStage(v) {
+  const ms = v.ms, st = ms.step, m = MS.meta;
+  const rec = id => m.recipes[id] || m.styles[id];
+  if (st === "concepts") {
+    if (!ms.concepts.length) return `<p class="small muted">Konsep belum ada.</p><div><button class="btn primary" type="button" data-ms="concepts">Usulkan 3 konsep</button></div>`;
+    return `<div class="ms-concepts">${ms.concepts.map((c, i) => { const r = rec(c.recipe);
+      return `<article class="ms-concept" ${ms.concept === i ? 'aria-current="true"' : ""}><span class="small muted">Konsep ${i + 1}</span><h4>${esc(c.title)}</h4>
+      <p class="hook">“${esc(c.hook)}”</p><p class="small">${esc(c.angle)}</p>${c.beats.length ? `<ol>${c.beats.map(b => `<li>${esc(b)}</li>`).join("")}</ol>` : ""}
+      ${r ? `<span class="ms-chip">${msDots(r)}${esc(r.name)}</span>` : ""}${c.why ? `<p class="small muted">${esc(c.why)}</p>` : ""}
+      <button class="btn small ${ms.concept === i ? "" : "primary"}" type="button" data-pick="${i}">${ms.concept === i ? "Dipilih, uji gaya lagi" : "Pilih konsep ini"}</button></article>`; }).join("")}</div>`;
+  }
+  if (st === "style") {
+    const t = ms.style_test, wide = v.settings.aspect !== "9:16";
+    const ref = ms.brief.image_url ? `<p class="small muted" style="display:flex;gap:8px;align-items:center"><img src="${esc(ms.brief.image_url)}" alt="Gambar contoh" style="width:48px;height:48px;object-fit:cover;border-radius:6px">Gaya dari gambar contoh</p>` : "";
+    if (!(t.still_urls || []).length) return `${ref}<p class="small muted">Uji gaya menggambar adegan 1 dengan gaya terpilih, tanpa suara (belum ada kredit terpakai).</p>
+      <div class="row" style="flex-wrap:wrap"><button class="btn primary" type="button" data-ms="style">Buat uji gaya</button><button class="btn" type="button" data-ms="image">${ico("image")}Pakai gambar contoh</button></div>`;
+    return `${ref}<div class="ms-stills ${wide ? "wide" : ""}">${t.still_urls.map((u, i) => `<figure><img src="${esc(u)}" alt="Frame uji gaya ${i + 1}"><figcaption>${["Awal", "Tengah", "Akhir"][i] || ""} adegan 1</figcaption></figure>`).join("")}</div>
+      ${t.fallback ? `<p class="small" style="color:var(--warn)">Kode animasi belum bisa ditulis AI; ini animasi cadangan. Periksa penulis AI di Pengaturan lalu buat ulang.</p>` : ""}
+      <div class="row" style="flex-wrap:wrap"><button class="btn primary" type="button" data-ms="approve-style">${ico("check-circle")}Setujui gaya, tulis naskah</button>
+      <button class="btn" type="button" data-ms="style">Buat ulang</button><button class="btn" type="button" data-ms="image">${ico("image")}Ganti dengan gambar contoh</button></div>`;
+  }
+  if (st === "script") {
+    const sc = v.script.scenes || [];
+    if (!sc.length) return `<div><button class="btn primary" type="button" data-ms="script">Tulis naskah</button></div>`;
+    const rate = v.settings.audience === "us" ? 2.5 : 2.2, words = sc.reduce((a, s) => a + s.narration.split(/\s+/).filter(Boolean).length, 0);
+    return `<p class="small muted">${sc.length} adegan, ±${Math.round(words / rate)} detik. Ubah langsung di tabel, atau minta revisi lewat obrolan.</p>
+      <div class="a3-tbl ms-tbl"><table><thead><tr><th>#</th><th>Narasi</th><th>Teks di layar</th><th>Arahan animasi</th><th>Efek suara</th></tr></thead><tbody>
+      ${sc.map((s, i) => `<tr data-id="${esc(s.id)}"><td class="num">${i + 1}</td><td><textarea data-f="narration" aria-label="Narasi adegan ${i + 1}">${esc(s.narration)}</textarea></td>
+        <td><input type="text" data-f="heading" maxlength="80" value="${esc(s.heading)}" aria-label="Teks di layar adegan ${i + 1}"></td>
+        <td><textarea data-f="prompt" aria-label="Arahan animasi adegan ${i + 1}">${esc(s.prompt)}</textarea></td>
+        <td><input type="text" data-f="sound" maxlength="100" value="${esc(s.sound || "")}" placeholder="-" aria-label="Efek suara adegan ${i + 1}"></td></tr>`).join("")}</tbody></table></div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn primary" type="button" data-ms="approve-script">${ico("check-circle")}Setujui naskah, buat suara</button>
+      <button class="btn" type="button" data-ms="save-script">Simpan perubahan</button></div>`;
+  }
+  if (st === "voice") {
+    const sc = v.script.scenes || [], vo = ms.voice || {}, S = STUDIO || { voices: {}, engines: {} };
+    const e = v.settings.voice_engine, voices = S.voices[e] || {};
+    const eng = { edge: "Edge, gratis", gemini: "Gemini" + (S.engines.gemini ? "" : " (butuh API key)"), elevenlabs: "ElevenLabs" + (S.engines.elevenlabs ? "" : " (butuh API key)") };
+    const pick = `<div class="grid3"><label class="field"><span>Mesin suara</span><select id="msVE2">${optHtml(eng, e)}</select></label>
+      <label class="field"><span>Suara</span><select id="msV2"><option value="">Bawaan</option>${optHtml(Object.fromEntries(Object.entries(voices).map(([k, d]) => [k, e === "gemini" ? `${k}, ${d}` : d])), v.settings.voice)}</select></label>
+      <div class="field"><span>&nbsp;</span><button class="btn" type="button" data-ms="voice-set">Pakai suara ini</button></div></div>`;
+    if (!(vo.urls || []).length) return `${pick}<div><button class="btn primary" type="button" data-ms="voice">Buat suara</button></div>`;
+    const total = (vo.durations || []).reduce((a, b) => a + b, 0);
+    return `${pick}<p class="small muted">${sc.length} adegan, ${Math.round(total)} detik${vo.engine ? ` · ${esc(vo.engine)}` : ""}.</p>
+      <div class="ms-voice">${sc.map((s, i) => `<div><span class="num small">${i + 1}</span><span class="small">${esc(s.narration)}</span>${vo.urls[i] ? `<audio controls preload="none" src="${esc(vo.urls[i])}" aria-label="Suara adegan ${i + 1}"></audio>` : `<span class="small muted">belum ada</span>`}</div>`).join("")}</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn primary" type="button" data-ms="approve-voice">${ico("check-circle")}Setujui suara, buat video</button>
+      <button class="btn" type="button" data-ms="voice">Buat ulang suara</button></div>`;
+  }
+  // video
+  const vers = (ms.versions || []).slice().reverse(), tags = (v.script.hashtags || []).map(t => "#" + t).join(" ");
+  if (!ms.video_url) return `<p class="small muted">Semua adegan dianimasikan, diuji, lalu dirender bersama suara, efek suara, dan musik.</p><div><button class="btn primary" type="button" data-ms="render">${ico("clapper")}Buat video</button></div>`;
+  const others = MS.meta.aspects.filter(a => a !== v.settings.aspect);
+  return `<div class="ms-out"><video src="${esc(ms.video_url)}#t=0.5" controls playsinline preload="metadata" id="msVideo"></video>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn small primary" href="${esc(ms.video_url)}&download=1" download>Unduh MP4</a>
+        <button class="btn small" type="button" data-post="${esc(pathOf(ms.video_url))}">${ico("send")}Posting</button>
+        <button class="btn small" type="button" data-ms="copy">Salin judul + deskripsi</button></div>
+      <div><span class="small muted">Format lain dari naskah yang sama:</span><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${others.map(a => `<button class="btn small" type="button" data-variant="${a}">${esc(MS_ASPECT[a])}</button>`).join("")}</div></div>
+      <div class="ms-vers"><span class="small muted">Versi (cadangan otomatis setiap revisi)</span>${vers.map(x => `<div ${x.file && ms.video_url.includes(x.file) ? 'aria-current="true"' : ""}>
+        <span><b>v${x.n}</b> ${esc(x.label)}<small>${esc((x.created || "").slice(5, 16))}${x.video_url ? "" : " · cadangan naskah"}</small></span>
+        <span class="row" style="gap:6px">${x.video_url ? `<button class="btn small ghost" type="button" data-play="${esc(x.video_url)}" aria-label="Putar versi ${x.n}">Putar</button>` : ""}
+        <button class="btn small" type="button" data-restore="${x.n}">Pulihkan</button></span></div>`).join("")}</div>
+    </div></div><textarea id="msCopy" hidden>${esc(((v.script.title || "") + "\n\n" + (v.script.description || "") + "\n\n" + tags).trim())}</textarea>`;
+}
+function msLock(on) {
+  MS.busy = on;
+  $$("#msProj [data-ms], #msProj [data-pick], #msProj [data-goto], #msProj [data-variant], #msProj [data-restore], #msSend").forEach(b => {
+    if (b.dataset.ms === "editor" || b.dataset.ms === "copy") return;
+    if (on) { b.dataset.wasDisabled = b.disabled ? "1" : ""; b.disabled = true; } else if (b.dataset.wasDisabled !== undefined) { b.disabled = b.dataset.wasDisabled === "1"; delete b.dataset.wasDisabled; }
+  });
+  msStartNote();
+}
+const MS_LABEL = { ms_concepts: "konsep", ms_style: "uji gaya", ms_script: "naskah", ms_voice: "suara", ms_render: "video", ms_revise: "revisi", ms_variant: "format lain" };
+function msRun(kind, extra) {
+  if (!MS.view) return;
+  msLock(true);
+  const box = $("#msJob"), pid = MS.view.id;
+  box.onEnd = async () => {                             // gagal/dibatalkan: obrolan diperbarui, pesan galatnya tetap terlihat
+    MS.busy = false;
+    if (MS.pid !== pid) return;
+    try { MS.view = await api("/api/mstudio/" + pid); } catch { return msLock(false); }
+    msRender(); $("#msJob").replaceWith(box);
+  };
+  crJob(box, { kind, project: pid, ...(extra || {}) }, MS_LABEL[kind] || "proses", async j => {
+    msLock(false);
+    if (kind === "ms_variant" && j.result?.variant) toast(`Format ${extra.aspect} jadi (proyek baru di daftar).`);
+    if (MS.pid === pid) await msOpen(pid);
+    msRecentReload();
+    const b = $("#msJob"); if (b) b.hidden = true;
+  });
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function msScenes() {
+  return $$("#msStage tr[data-id]").map(tr => ({ id: tr.dataset.id, ...Object.fromEntries($$("[data-f]", tr).map(x => [x.dataset.f, x.value])) }));
+}
+$("#msProj").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("#msText").value.trim(); if (!text || MS.busy) return;
+  const step = MS.view.ms.step;
+  if (step === "style" && !MS.view.ms.style_test.still_urls?.length && MS.view.ms.concept == null) return toast("Pilih konsep dulu.", true);
+  msRun(MS_JOB[step], { text });
+});
+$("#msProj").addEventListener("keydown", e => { if (e.target.id === "msText" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#msForm").requestSubmit(); } });
+$("#msProj").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || t.disabled) return;
+  const v = MS.view, pid = v.id, post = (path, body) => api(`/api/mstudio/${pid}/${path}`, { method: "POST", body });
+  try {
+    if (t.dataset.pick != null) { MS.view = await post("pick", { concept: +t.dataset.pick }); msRender(); return msRun("ms_style"); }
+    if (t.dataset.goto) { MS.view = await post("goto", { step: t.dataset.goto }); return msRender(); }
+    if (t.dataset.open) { return msOpen(t.dataset.open); }
+    if (t.dataset.play) { const vid = $("#msVideo"); vid.src = t.dataset.play; vid.play().catch(() => {}); return; }
+    if (t.dataset.restore) { MS.view = await post("restore", { version: +t.dataset.restore }); msRender(); return toast(`Versi ${t.dataset.restore} dipulihkan`); }
+    if (t.dataset.variant) return msRun("ms_variant", { aspect: t.dataset.variant });
+    const a = t.dataset.ms; if (!a) return;
+    if (a === "editor") { showTab("make"); return openProject(pid); }
+    if (a === "delete") { if (!confirm("Hapus proyek ini beserta semua versinya?")) return; await api(`/api/mstudio/${pid}/delete`, { method: "POST" }); await msRecentReload(); return msBrief(); }
+    if (a === "copy") { await navigator.clipboard.writeText($("#msCopy").value); return toast("Judul dan deskripsi disalin"); }
+    if (a === "image") return $("#msImgFile").click();
+    if (a === "concepts") return msRun("ms_concepts");
+    if (a === "style") return msRun("ms_style");
+    if (a === "script") return msRun("ms_script");
+    if (a === "voice") return msRun("ms_voice");
+    if (a === "render") return msRun("ms_render");
+    if (a === "save-script") { MS.view = await post("script", { scenes: msScenes() }); msRender(); return toast("Naskah disimpan"); }
+    if (a === "approve-style") { MS.view = await post("approve", { step: "style" }); msRender(); return msRun("ms_script"); }
+    if (a === "approve-script") { await post("script", { scenes: msScenes() }); MS.view = await post("approve", { step: "script" }); msRender(); return msRun("ms_voice"); }
+    if (a === "approve-voice") { MS.view = await post("approve", { step: "voice" }); msRender(); return msRun("ms_render"); }
+    if (a === "voice-set") {
+      await api(`/api/projects/${pid}`, { method: "POST", body: { settings: { voice_engine: $("#msVE2").value, voice: $("#msV2").value } } });
+      return msRun("ms_voice");
+    }
+  } catch (err) { toast(err.message, true); }
+});
+$("#msProj").addEventListener("change", e => {
+  if (e.target.id !== "msVE2") return;
+  const eng = e.target.value, voices = (STUDIO?.voices || {})[eng] || {};
+  $("#msV2").innerHTML = `<option value="">Bawaan</option>` + optHtml(Object.fromEntries(Object.entries(voices).map(([k, d]) => [k, eng === "gemini" ? `${k}, ${d}` : d])), "");
 });
 async function initReels() {
   try { RL.data = await api("/api/reels"); } catch (e) { toast(e.message, true); return; }

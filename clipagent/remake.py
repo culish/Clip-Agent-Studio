@@ -40,7 +40,9 @@ DEFAULT_SETTINGS = {"length": 45, "aspect": "9:16", "audience": "us", "angle": "
                     "voice_engine": "gemini", "voice": "", "voice_style": "", "visual": "ai_image",
                     "art": "kartun3d", "preset": "faceless", "music": "auto", "music_volume": 0.35,
                     "captions": True, "hook": False, "progress_bar": True, "allow_paid_video": False, "theme": "",
-                    "motion_style": "clean", "motion_engine": "auto", "motion_rev": 0}
+                    "motion_style": "clean", "motion_engine": "auto", "motion_rev": 0, "sfx": False}
+ASPECTS = ("9:16", "16:9", "1:1")
+HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
 # ---------------------------------------------------------------- penyimpanan
@@ -114,16 +116,16 @@ def clean_settings(raw: dict, base: dict | None = None) -> dict:
     raw = raw or {}
     if raw.get("length") in LENGTHS or str(raw.get("length", "")).isdigit():
         st["length"] = max(15, min(600, int(raw["length"])))
-    for k, choices in (("aspect", ("9:16", "16:9")), ("audience", ("us", "id")), ("visual", tuple(VISUALS)),
+    for k, choices in (("aspect", ASPECTS), ("audience", ("us", "id")), ("visual", tuple(VISUALS)),
                        ("art", tuple(characters.ART_STYLES)), ("preset", tuple(PRESETS)),
-                       ("voice_engine", ("gemini", "edge")), ("motion_style", tuple(motion.STYLES)),
+                       ("voice_engine", ("gemini", "edge", "elevenlabs")), ("motion_style", tuple(motion.STYLES) + ("custom",)),
                        ("motion_engine", tuple(motion.ENGINES))):
         if raw.get(k) in choices:
             st[k] = raw[k]
     for k, n in (("angle", 400), ("character", 16), ("voice", 60), ("voice_style", 120), ("music", 120)):
         if k in raw:
             st[k] = str(raw[k] or "").strip()[:n]
-    for k in ("captions", "hook", "progress_bar", "allow_paid_video"):
+    for k in ("captions", "hook", "progress_bar", "allow_paid_video", "sfx"):
         if k in raw:
             st[k] = bool(raw[k])
     if "theme" in raw:
@@ -152,6 +154,17 @@ def clean_settings(raw: dict, base: dict | None = None) -> dict:
         st["b3d"] = cur
     if isinstance(raw.get("anim3d"), dict) and len(json.dumps(raw["anim3d"], ensure_ascii=False)) < 24000:
         st["anim3d"] = raw["anim3d"]
+    if isinstance(raw.get("motion_custom"), dict):   # gaya Motion sendiri (mis. dari gambar contoh)
+        c = raw["motion_custom"]
+        cur = {k: c[k] for k in ("bg", "surface", "ink", "muted", "accent", "accent2") if HEX.fullmatch(str(c.get(k, "")))}
+        cur.update({k: c[k] for k in ("head", "body") if c.get(k) in motion.FONTS})
+        if str(c.get("radius", "")).isdigit():
+            cur["radius"] = max(0, min(60, int(c["radius"])))
+        cur["name"] = str(c.get("name") or "Gaya sendiri")[:40]
+        cur["direction"] = str(c.get("direction") or "")[:1500]
+        st["motion_custom"] = cur
+    if st.get("motion_style") == "custom" and not st.get("motion_custom"):
+        st["motion_style"] = "clean"
     if str(raw.get("motion_rev", "")).isdigit():
         st["motion_rev"] = int(raw["motion_rev"]) % 100000
     if st.get("visual") == "motion" and st.get("theme"):
@@ -185,6 +198,9 @@ def clean_scenes(raw: list, theme: str = "") -> list[dict]:
                     "transition": sc.get("transition") if sc.get("transition") in TRANSITIONS else "fade"})
         if str(sc.get("speaker") or "").upper() in ("A", "B"):
             out[-1]["speaker"] = str(sc["speaker"]).upper()
+        for k, n in (("sound", 100), ("motion_note", 400)):  # efek suara adegan; revisi animasi satu kalimat
+            if str(sc.get(k) or "").strip():
+                out[-1][k] = re.sub(r"\s+", " ", str(sc[k])).strip()[:n]
         if isinstance(sc.get("b3d"), dict) and len(json.dumps(sc["b3d"], ensure_ascii=False)) < 4000:
             out[-1]["b3d"] = sc["b3d"]
         if sc.get("template"):
@@ -400,7 +416,12 @@ def update(out_dir: Path, pid: str, data: dict) -> dict:
 
 # ---------------------------------------------------------------- aset
 def _dims(aspect: str) -> tuple[int, int]:
-    return (1080, 1920) if aspect == "9:16" else (1920, 1080)
+    return {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(aspect, (1920, 1080))
+
+
+def mdesign(st: dict) -> dict:
+    """Design token Motion AI proyek ini (bawaan, resep, atau gaya sendiri)."""
+    return motion.design(st.get("motion_style") or "clean", st.get("motion_custom"))
 
 
 def _ai_image(gen: ImageGen, ch: dict | None, refs: list, sc: dict, st: dict, adir: Path) -> Path:
@@ -445,25 +466,7 @@ def build_assets(out_dir: Path, pid: str, p0: float = 0.0, p1: float = 1.0) -> d
     vis_span = 0.15 if (has_motion or has_3d) else 0.6   # menulis kode animasi adalah langkah terlama
 
     # 1) narasi
-    vo = []
-    mode = st.get("voice_mode") or "one"
-    voice_a, voice_b = _speaker_voices(st, voice, voice_engine)
-    pron = (st.get("anim3d") or {}).get("pronunciation") or []
-    for i, sc in enumerate(scenes):
-        check_cancel()
-        progress(p0 + span * 0.35 * i / n, f"Suara narasi adegan {i + 1}/{n}")
-        if mode == "none":
-            vo.append(_silent_vo(sc["narration"], adir))
-        else:
-            v_ = voice_b if mode == "two" and sc.get("speaker") == "B" else (voice_a if mode == "two" else voice)
-            say = sc["narration"]
-            if pron:                                     # istilah teknis dieja fonetik untuk suara AI saja
-                from .anim3d import say_text
-                say = say_text(sc["narration"], pron)
-            v = tts.synthesize(say, v_, voice_engine, style_hint, adir)
-            if say != sc["narration"]:                   # caption tetap ejaan asli
-                v = dict(v, words=tts.estimate_words(sc["narration"], *v["speech"]))
-            vo.append(v)
+    vo = narrate(st, scenes, adir, voice_engine, voice, style_hint, lambda f, m: progress(p0 + span * 0.35 * f, m))
 
     # 2) visual
     used: set[int] = set()
@@ -568,6 +571,16 @@ def build_assets(out_dir: Path, pid: str, p0: float = 0.0, p1: float = 1.0) -> d
         item["words"] = v["words"]
         item["vo_duration"] = v["duration"]
         items.append(item)
+    if st.get("sfx"):                                    # efek suara per adegan (ElevenLabs atau bawaan)
+        from . import sfx
+        for sc, it in zip(scenes, items):
+            if sc.get("sound"):
+                try:
+                    f = sfx.make(sc["sound"], adir)
+                    if f:
+                        it["sfx"] = f.name
+                except (ClipAgentError, OSError) as exc:
+                    log(f"  Efek suara '{sc['sound'][:40]}' dilewati ({str(exc).splitlines()[0][:120]}).")
     if has_motion:
         _motion_build(out_dir, proj, scenes, items, vo, adir, p0 + span * 0.5, p0 + span * 0.97)
     if has_3d:                                           # kode Blender ditulis AI, diuji, lalu dirender
@@ -588,6 +601,45 @@ def build_assets(out_dir: Path, pid: str, p0: float = 0.0, p1: float = 1.0) -> d
     return {"scenes": scenes, "items": items, "duration": total, "character": ch}
 
 
+def narrate(st: dict, scenes: list[dict], adir: Path, voice_engine: str, voice: str, style_hint: str,
+            prog=None) -> list[dict]:
+    """Suara narasi tiap adegan (di-cache per teks + suara)."""
+    vo = []
+    n = len(scenes)
+    mode = st.get("voice_mode") or "one"
+    voice_a, voice_b = _speaker_voices(st, voice, voice_engine)
+    pron = (st.get("anim3d") or {}).get("pronunciation") or []
+    for i, sc in enumerate(scenes):
+        check_cancel()
+        if prog:
+            prog(i / max(1, n), f"Suara narasi adegan {i + 1}/{n}")
+        if mode == "none":
+            vo.append(_silent_vo(sc["narration"], adir))
+            continue
+        v_ = voice_b if mode == "two" and sc.get("speaker") == "B" else (voice_a if mode == "two" else voice)
+        say = sc["narration"]
+        if pron:                                         # istilah teknis dieja fonetik untuk suara AI saja
+            from .anim3d import say_text
+            say = say_text(sc["narration"], pron)
+        v = tts.synthesize(say, v_, voice_engine, style_hint, adir)
+        if say != sc["narration"]:                       # caption tetap ejaan asli
+            v = dict(v, words=tts.estimate_words(sc["narration"], *v["speech"]))
+        vo.append(v)
+    return vo
+
+
+def voice_params(out_dir: Path, st: dict) -> tuple[str, str, str]:
+    """(mesin, suara, gaya bicara) sesuai pengaturan proyek dan karakternya."""
+    ch = None
+    if st.get("character"):
+        try:
+            ch = characters.get(out_dir, st["character"])
+        except ClipAgentError:
+            ch = None
+    return ((ch or {}).get("voice_engine") or st["voice_engine"], st.get("voice") or (ch or {}).get("voice") or "",
+            st.get("voice_style") or (ch or {}).get("style") or "")
+
+
 def _needs_stock(sc: dict) -> bool:
     from . import reels
     return bool(reels.FORMATS.get(sc.get("template") or "", {}).get("stock"))
@@ -599,6 +651,8 @@ def _speaker_voices(st: dict, voice: str, engine: str) -> tuple[str, str]:
     lang = "en" if st.get("audience") == "us" else "id"
     if eng == "gemini":
         male, female = "Puck", "Kore"
+    elif eng == "elevenlabs":
+        male, female = "pNInz6obpgDQGcFmaJgB", "21m00Tcm4TlvDq8ikWAM"
     elif lang == "id":
         male, female = "id-ID-ArdiNeural", "id-ID-GadisNeural"
     else:
@@ -643,7 +697,7 @@ def _motion_scenes(scenes: list[dict], items: list[dict], vo: list[dict], st: di
         it["sceneWords"] = words
         if it["kind"] == "motion":
             row = {"sid": f"s{i + 1}", "i": i, "dur": it["dur"], "narration": sc["narration"], "heading": sc["heading"],
-                   "prompt": sc["prompt"], "words": words, "rev": st.get("motion_rev", 0)}
+                   "prompt": sc["prompt"], "words": words, "rev": st.get("motion_rev", 0), "note": sc.get("motion_note", "")}
             if sc.get("template"):
                 from . import reels
                 row["template"] = sc["template"]
@@ -655,7 +709,7 @@ def _motion_scenes(scenes: list[dict], items: list[dict], vo: list[dict], st: di
 
 
 def _motion_style(st: dict) -> dict:
-    d = motion.design(st.get("motion_style") or "clean")
+    d = mdesign(st)
     style = dict(resolve_style({"preset": "faceless"})["style"])
     style.update(frame="full", texture="none", sfx=False, bg=d["bg"], bg2=d["surface"], accent=d["accent"],
                  transitionSec=0.35, captions="karaoke" if st.get("captions") else "none")
@@ -676,8 +730,14 @@ def _motion_build(out_dir: Path, proj: dict, scenes: list[dict], items: list[dic
     if not msc:
         return
     by_sid = {x["sid"]: x for x in msc}
+    stt = (proj.get("ms") or {}).get("style_test") or {}     # Motion bertahap: adegan uji gaya yang disetujui
+    ref = stt.get("code") if stt.get("approved") and stt.get("skey") == motion.style_key(
+        style_id, st.get("motion_custom")) else None
+    note = ("VISUAL REFERENCE: the client approved this scene as the look of the whole video. Match its palette use, "
+            "illustration technique, typography scale and motion language in every scene (new layouts, same style):\n"
+            + json.dumps({k: ref.get(k, "") for k in ("html", "css", "js")}, ensure_ascii=False)[:7000]) if ref else ""
     opts = dict(style_id=style_id, W=W, H=H, lang=lang, captions=captions, engine=engine,
-                client_factory=lambda: _llm(out_dir, st["audience"]))
+                client_factory=lambda: _llm(out_dir, st["audience"]), custom=st.get("motion_custom"), note=note)
     span = p1 - p0
     from . import reels
     codes: dict[str, dict] = {x["sid"]: {**reels.template(x["template"]), "template": True} for x in msc if x.get("template")}
@@ -693,7 +753,7 @@ def _motion_build(out_dir: Path, proj: dict, scenes: list[dict], items: list[dic
     for x in msc:
         if x["sid"] not in codes:
             codes[x["sid"]] = motion.fallback_code(x)
-    design = motion.design(style_id)
+    design = mdesign(st)
     style = _motion_style({**st, "captions": False})
     srv_box: list = [None]
 
@@ -817,7 +877,8 @@ def _motion_timeline(adir: Path, scenes: list[dict], items: list[dict], st: dict
         t += it["dur"]
     W, H = _dims(st["aspect"])
     (adir / "motion_timeline.json").write_text(json.dumps({"W": W, "H": H, "style": st.get("motion_style") or "clean",
-                                                           "scenes": rows}, ensure_ascii=False), encoding="utf-8")
+                                                           "design": mdesign(st), "scenes": rows}, ensure_ascii=False),
+                                               encoding="utf-8")
 
 
 def motion_blueprint(out_dir: Path, pid: str) -> str:
@@ -854,7 +915,8 @@ def motion_html(out_dir: Path, pid: str) -> tuple[str, str]:
         audio = "data:audio/mpeg;base64," + base64.b64encode(mp3.read_bytes()).decode()
     except (OSError, KeyError, subprocess.SubprocessError, ClipAgentError) as exc:
         log(f"Narasi tidak disertakan di HTML ({exc}).")
-    html = motion.export_html(rows, [r["code"] for r in rows], motion.design(data.get("style") or "clean"), data["W"], data["H"],
+    html = motion.export_html(rows, [r["code"] for r in rows], data.get("design") or motion.design(data.get("style") or "clean"),
+                              data["W"], data["H"],
                               audio, proj["script"].get("title") or "Motion AI")
     return html, slugify(proj["script"].get("title") or "motion", 40) + ".html"
 
@@ -965,7 +1027,11 @@ def render(out_dir: Path, pid: str) -> dict:
                  "hook": script.get("title", "") if st.get("hook") else "", "progressBar": bool(st.get("progress_bar")),
                  "style": style, "speech": speech}
         if has_motion:
-            props["motionDesign"] = motion.design(st.get("motion_style") or "clean")
+            props["motionDesign"] = mdesign(st)
+        sfx_parts = [{"src": srv.url(adir / it["sfx"]), "at": round(sc_["start"] + 0.05, 3), "volume": 0.55}
+                     for sc_, it in zip(scenes, items) if it.get("sfx") and (adir / it["sfx"]).is_file()]
+        if sfx_parts:
+            props["sfxAudio"] = sfx_parts
         if mtrack:
             silent = st.get("voice_mode") == "none"         # tanpa suara: musik jadi suara utama
             props["music"] = {"src": srv.url(mtrack), "volume": max(0.8, float(st.get("music_volume", 0.35))) if silent

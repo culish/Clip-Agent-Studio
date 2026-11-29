@@ -37,7 +37,7 @@ Tab **Buat video** membuat video baru dari video viral atau dari topik yang Anda
 
 1. **Naskah orisinal.** AI membaca teks ucapan video sumber hanya sebagai riset (videonya tidak diunduh), lalu menulis naskah baru dengan sudut pandang dan kata-kata sendiri. Kemiripan dengan sumber diukur otomatis (5-kata berurutan yang sama). Bila lebih dari 8%, AI diminta menulis ulang. Angkanya tampil di editor.
 2. **Edit per adegan**: narasi, judul di layar, jenis visual, deskripsi gambar, kata kunci stok, gerak kamera, transisi. Urutan adegan bisa diubah.
-3. **Suara narasi**: Gemini TTS (30 suara, butuh Gemini API key) atau Edge (gratis, tanpa key).
+3. **Suara narasi**: Gemini TTS (30 suara, butuh Gemini API key), Edge (gratis, tanpa key), atau **ElevenLabs** (suara paling natural; butuh `ELEVENLABS_API_KEY`, termasuk suara klon dan Voice Library di akun Anda). **Efek suara per adegan** (whoosh, pop, ding, boom, klik, riser, kaching, glitch) bisa dinyalakan di pengaturan proyek: dibuat ElevenLabs Sound Effects bila key ada, selain itu efek bawaan yang disintesis sendiri (gratis). Format **9:16, 16:9, atau 1:1**.
 4. **Visual per adegan**: gambar tema (gratis, lihat di bawah), gambar AI (dengan karakter Anda), video stok (Pixabay/Pexels), kartu teks, atau video AI. Video AI memakai Gemini Omni Flash, berbayar sekitar US$0,10 per detik 720p, dan baru dipakai bila **Izinkan video AI berbayar** dicentang. Perkiraan biayanya tampil sebelum dibuat.
 5. **Musik, caption, render**: musik bawaan atau file Anda, caption karaoke, dirender dengan Remotion.
 
@@ -70,7 +70,7 @@ Pilih kartu **✨ Motion AI** saat membuat proyek (atau *Visual default: Motion 
 4. Clip Agent merender satu gambar per adegan di browser render untuk mengujinya: galat kode, layar kosong, serta teks yang bertumpuk atau terpotong dikirim balik ke AI untuk diperbaiki. Bila perbaikan gagal, adegan memakai animasi cadangan, jadi video tetap jadi.
 5. Semua adegan dirender dengan Remotion bersama suara, musik, transisi, dan caption (caption mati secara bawaan karena teks sudah dianimasikan).
 
-**Penulis kode**: *Otomatis* memakai **Claude lewat Claude Code** bila perintah `claude` terpasang dan sudah login (memakai kuota langganan Claude Anda, tanpa API key, tanpa alat apa pun selain menulis teks), selain itu AI di Pengaturan (Gemini gratis, OpenRouter, Claude API, dll.). Bisa juga dipilih **Codex CLI**, **Gemini CLI** (gratis dengan akun Google), **Qwen Code**, atau **opencode**. Penulis selain Claude diberi dua adegan rujukan yang ditulis Claude (`clipagent/motion_examples.json`) sebagai standar kualitas, dan semua hasil melewati uji render, pemeriksaan teks bertumpuk, perbaikan otomatis, dan animasi cadangan yang sama. **Gaya**: 8 sistem desain (bersih minimal, teknologi gelap, pop berani, editorial koran, pastel lembut, neon malam, profesional, coretan tangan) yang mengatur warna dan huruf; kolom *Arahan animasi* di tiap adegan bisa diisi untuk mengarahkan tata letak.
+**Penulis kode**: *Otomatis* memakai **Claude lewat Claude Code** bila perintah `claude` terpasang dan sudah login (memakai kuota langganan Claude Anda, tanpa API key, tanpa alat apa pun selain menulis teks), selain itu AI di Pengaturan (Gemini gratis, OpenRouter, Claude API, dll.). Bisa juga dipilih **Codex CLI**, **Gemini CLI** (gratis dengan akun Google), **Qwen Code**, atau **opencode**. Penulis selain Claude diberi dua adegan rujukan yang ditulis Claude (`clipagent/motion_examples.json`) sebagai standar kualitas, dan semua hasil melewati uji render, pemeriksaan teks bertumpuk, perbaikan otomatis, dan animasi cadangan yang sama. **Gaya**: 8 sistem desain (bersih minimal, teknologi gelap, pop berani, editorial koran, pastel lembut, neon malam, profesional, coretan tangan) yang mengatur warna dan huruf, ditambah 7 **resep gaya** dengan arahan seni lengkap untuk penulis kode: isometrik, sejarah sinematik 3D, tubuh manusia ala anime, 2D bertekstur, kartun cel cerah, peta relief, dan iklan produk. Gaya juga bisa ditiru **dari gambar contoh** (lihat Motion bertahap). Kolom *Arahan animasi* di tiap adegan bisa diisi untuk mengarahkan tata letak.
 
 Setelah **Siapkan suara & gambar**:
 
@@ -202,6 +202,23 @@ Mode **🧊 Animasi 3D · Blender** di tab **Film** membuat video edukasi 3D sep
 Pilihan render: **Cepat** (Workbench, hitungan detik per adegan), **Bagus** (EEVEE, butuh kartu grafis), atau **Terbaik** (Cycles, paling realistis dan paling lama), dengan resolusi 1080p, 720p, atau 540p untuk draf. Gaya visual: Studio terang, Cetak biru, atau Hangat. Rasio 9:16 atau 16:9. Video berbahasa Inggris biasanya mendapat RPM lebih tinggi.
 
 **Yang dibutuhkan:** [Blender](https://www.blender.org/download/) 4.2 atau lebih baru (gratis). Clip Agent mencarinya di PATH dan lokasi pemasangan biasa (`C:\Program Files\Blender Foundation\…`, `/Applications/Blender.app`, `/usr/bin/blender`); bila dipasang di tempat lain, isi lokasinya di kotak Blender pada mode ini. Naskah bisa dibuat tanpa Blender. Pilihan visual **Animasi 3D (Blender)** juga ada per adegan di **Buat video**.
+
+## Motion bertahap: dari brief ke MP4 lewat obrolan (tab Film)
+
+Mode **Motion bertahap** di tab **Film** membuat video motion graphics langkah demi langkah, dan setiap langkah disetujui dulu sebelum lanjut (jadi kredit suara dan waktu render tidak terbuang untuk arah yang salah):
+
+1. **Brief.** Tulis ide, penonton, durasi (15–90 detik), format (9:16, 16:9, 1:1), bahasa, mesin suara, dan gaya: *AI pilihkan*, salah satu dari 7 resep gaya, atau **dari gambar contoh**.
+2. **3 konsep.** AI mengusulkan tiga konsep yang berbeda sudut pandangnya, masing-masing dengan hook, alur, dan resep gaya. Minta konsep lain lewat obrolan bila belum cocok.
+3. **Uji gaya.** Adegan 1 dianimasikan dan digambar sebagai 3 frame, tanpa suara (belum ada kredit ElevenLabs/Gemini terpakai). Setujui, atau tulis satu kalimat seperti "latar lebih gelap, ikonnya lebih besar". Adegan yang disetujui menjadi rujukan visual untuk semua adegan lain.
+4. **Naskah per adegan.** Narasi, teks di layar, arahan animasi, dan efek suara tiap adegan. Bisa diedit langsung di tabel atau direvisi lewat obrolan.
+5. **Suara.** Dengarkan tiap adegan, ganti mesin/suara, atau minta "suaranya lebih santai".
+6. **Video.** Semua adegan dianimasikan, diuji, diperbaiki otomatis, lalu dirender bersama suara, efek suara, dan musik.
+
+**Revisi satu kalimat.** Setelah video jadi, cukup tulis "perpendek adegan 3", "hapus adegan 2", "animasi adegan 4 lebih hidup", "musiknya lebih pelan", "warna latar lebih gelap", atau "suaranya lebih santai". AI menerjemahkannya menjadi perubahan yang tepat, dan hanya adegan yang berubah yang ditulis ulang. Setiap video tersimpan sebagai **versi** (dengan cadangan otomatis sebelum revisi) yang bisa diputar atau dipulihkan. **Format lain** (9:16, 16:9, 1:1) dibuat dari naskah dan suara yang sama, dengan animasi yang ditata ulang untuk format itu.
+
+**Gaya dari gambar contoh.** Unggah gambar (poster, screenshot, ilustrasi). Palet warnanya diambil otomatis (latar, tinta, aksen, dengan kontras teks yang dijaga). Gaya gambarnya (teknik ilustrasi, garis, tekstur, tipografi, gerak) dibaca **Gemini** bila `GEMINI_API_KEY` diisi, atau **Claude Code** bila terpasang; tanpa keduanya, arahan gaya disusun dari ciri gambar (terang/gelap, cerah/kalem, bergaris tebal, bertekstur).
+
+Proyek Motion bertahap adalah proyek biasa di **Buat video**, jadi bisa dibuka di editor lengkap kapan saja.
 
 ## Kanal: naskah, judul, SEO, Shorts, retensi (tab Kanal)
 
@@ -373,7 +390,7 @@ Tiap masalah yang bisa diperbaiki dengan memotong punya tombol **Terapkan saran*
 
 **Buat video**, **Edit & animasi**, dan **Posting**: lihat bagian-bagian di atas.
 
-**Kanal**: lihat bagian di atas. **Klip saya** menampilkan semua klip yang pernah dibuat. **Pengaturan** berisi penyedia AI, model, model cadangan, cookies browser untuk YouTube, kunci API tambahan (Gemini untuk suara/gambar/video, Pixabay/Pexels, YouTube Data API), dan pemeriksaan sistem.
+**Kanal**: lihat bagian di atas. **Klip saya** menampilkan semua klip yang pernah dibuat. **Pengaturan** berisi penyedia AI, model, model cadangan, cookies browser untuk YouTube, kunci API tambahan (Gemini untuk suara/gambar/video, ElevenLabs untuk suara dan efek suara, Pixabay/Pexels, YouTube Data API), dan pemeriksaan sistem.
 
 ### Catatan monetisasi
 

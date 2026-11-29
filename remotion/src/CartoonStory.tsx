@@ -507,6 +507,11 @@ export const CartoonStory: React.FC<StoryProps> = (props) => {
           width: `${(frame / Math.max(1, durationInFrames - 1)) * 100}%`, background: style.accent }} />
       ) : null}
       {props.music ? <MusicBed music={props.music} speech={props.speech ?? words.map((w) => [w.s, w.e] as [number, number])} /> : null}
+      {(props.sfxAudio ?? []).map((x, i) => (
+        <Sequence key={`fx${i}`} from={Math.max(0, Math.round(x.at * fps))} durationInFrames={Math.round(5 * fps)}>
+          <Audio src={x.src} volume={x.volume ?? 0.55} />
+        </Sequence>
+      ))}
       {props.audio
         ? props.audioParts.map((a, i) => (
             <Sequence key={`a${i}`} from={Math.round(a.at * fps)} durationInFrames={Math.max(1, Math.round((a.to - a.from) * fps))}>

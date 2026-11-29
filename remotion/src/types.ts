@@ -62,6 +62,7 @@ export type StoryProps = {
   style: Style;
   music?: Music;
   speech?: [number, number][]; // rentang detik berisi suara, untuk menurunkan musik (ducking)
+  sfxAudio?: { src: string; at: number; volume?: number }[]; // efek suara per adegan (ElevenLabs atau bawaan)
   theme?: { id: string; overlays?: string[]; levels?: number[] }; // tema video (Buat video)
   motionDesign?: { bg: string; surface: string; ink: string; muted: string; accent: string; accent2: string; head: string; body: string; radius?: number };
 };

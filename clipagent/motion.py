@@ -37,7 +37,79 @@ STYLES = {
                   "accent": "#0057FF", "accent2": "#00B894", "head": "Montserrat Black", "body": "Plus Jakarta Sans", "radius": 20},
     "sketch": {"name": "Coretan tangan", "bg": "#FFFDF7", "surface": "#FFFFFF", "ink": "#1A1A1A", "muted": "#6B6B6B",
                "accent": "#E4572E", "accent2": "#2E86DE", "head": "Permanent Marker", "body": "Patrick Hand", "radius": 14},
+    # ---- resep gaya (art direction lengkap untuk penulis kode)
+    "isometric": {"name": "Isometrik", "group": "resep", "bg": "#EEF3FB", "surface": "#FFFFFF", "ink": "#1B2340",
+                  "muted": "#6A7391", "accent": "#5B6CFF", "accent2": "#FF8A5B", "head": "Montserrat Black",
+                  "body": "Plus Jakarta Sans", "radius": 16,
+                  "desc": "Diagram 3D isometrik: gedung, mesin, kota mini, alur proses",
+                  "direction": "Isometric illustration. Draw every object as an isometric SVG on a 30-degree axonometric "
+                               "grid (cubes, slabs, buildings, machines, devices, little trees, people as simple capsules). "
+                               "Shade each solid with three tones of the same hue: top face lightest, left face mid, right "
+                               "face darkest; no outlines, soft long shadow to the lower right. Compose small dioramas on a "
+                               "floating isometric tile. Motion: parts drop in from above with back.out easing and stack up, "
+                               "flows run along dashed isometric paths (drawSVG), a slow camera-like drift of the whole "
+                               "diorama. Labels are clean pills with a thin leader line."},
+    "history3d": {"name": "Sejarah sinematik", "group": "resep", "bg": "#120D08", "surface": "#24180F", "ink": "#F4E6CC",
+                  "muted": "#B49A74", "accent": "#D9A441", "accent2": "#9E2B25", "head": "Playfair Display Black",
+                  "body": "Plus Jakarta Sans", "radius": 4,
+                  "desc": "Sejarah dramatis: gulungan peta, siluet, cahaya emas, kedalaman",
+                  "direction": "Cinematic history documentary. Deep layered scenes with fake 3D depth: 3-4 parallax layers "
+                               "(far mountains or city skyline silhouettes, mid buildings/ships/armies as SVG silhouettes, "
+                               "near foreground debris) that drift at different speeds; a warm volumetric light glow "
+                               "(radial gradient) and a strong vignette; aged parchment cards, maps with drawn routes, "
+                               "roman numerals and dates in gold serif type. Motion is slow and epic: long eased pushes "
+                               "(scale 1 -> 1.08), dust particles floating, titles revealed by a mask wipe of light. "
+                               "Use CSS perspective + rotateX/rotateY on layers for depth."},
+    "anime_body": {"name": "Tubuh manusia ala anime", "group": "resep", "bg": "#FFF4F6", "surface": "#FFFFFF",
+                   "ink": "#2B1B2E", "muted": "#8D7086", "accent": "#FF4F8B", "accent2": "#2FC5D9",
+                   "head": "Bangers", "body": "Poppins", "radius": 26,
+                   "desc": "Anatomi & sains tubuh: organ, sel, pembuluh, gaya anime",
+                   "direction": "Anime-style human body explainer. Draw organs, cells, blood vessels, bones, neurons and "
+                                "germs as cute cel-shaded SVG characters: bold 0.6u dark outlines, flat fills with one "
+                                "hard shadow tone, big glossy highlights, simple kawaii faces on cells/germs when it fits. "
+                                "Cut-away body silhouettes with the organ glowing. Energetic anime motion: speed lines, "
+                                "impact frames (scale punch + flash), sparkles, sweat drops, shake on danger, arrows "
+                                "zooming along vessels. Keep it medically correct and non-gory."},
+    "textured2d": {"name": "2D bertekstur", "group": "resep", "bg": "#EFE6D6", "surface": "#F8F1E4", "ink": "#2A2420",
+                   "muted": "#7C7064", "accent": "#D2603A", "accent2": "#3E7C74", "head": "Fraunces Black",
+                   "body": "Plus Jakarta Sans", "radius": 10,
+                   "desc": "Ilustrasi kertas & grain, nuansa hangat ala explainer premium",
+                   "direction": "Textured 2D editorial illustration. Flat shapes with organic edges cut like paper, a "
+                                "risograph/grain texture on every large shape (SVG feTurbulence + feDisplacementMap or a "
+                                "noise pattern at low opacity), slightly offset color layers (misregistration), muted "
+                                "earthy palette. Hand-drawn feeling: wobbly strokes (drawSVG) and small doodle accents. "
+                                "Motion: stop-motion feel (steps(8) eases on small boils), shapes slide in like paper "
+                                "cut-outs with tiny rotation, gentle paper float."},
+    "celcartoon": {"name": "Kartun cel cerah", "group": "resep", "bg": "#7FD6FF", "surface": "#FFFFFF", "ink": "#16161D",
+                   "muted": "#3D4A5C", "accent": "#FFD23F", "accent2": "#FF5A5F", "head": "Bangers", "body": "Poppins",
+                   "radius": 24,
+                   "desc": "Kartun cerah tebal-garis, ceria, cocok untuk anak & fakta lucu",
+                   "direction": "Bright cel cartoon (Saturday-morning style). Thick dark outlines on every shape, saturated "
+                                "flat colors with one shadow tone, round friendly characters and props drawn in SVG, "
+                                "comic bursts and sound-effect words. Squash-and-stretch motion: bouncy back.out / "
+                                "elastic eases, anticipation before big moves, wobble on landing, confetti and stars."},
+    "relief_map": {"name": "Peta relief", "group": "resep", "bg": "#0E1A24", "surface": "#16283A", "ink": "#EAF2F7",
+                   "muted": "#8FA6B8", "accent": "#F2C14E", "accent2": "#4FB3BF", "head": "Bebas Neue",
+                   "body": "Plus Jakarta Sans", "radius": 8,
+                   "desc": "Peta topografi: garis kontur, rute, pin lokasi, geografi & logistik",
+                   "direction": "Relief map / geography explainer. Stylised terrain drawn in SVG: stacked contour lines with "
+                                "elevation tints (greens to browns to white peaks), hillshade via gradients, rivers and "
+                                "coastlines as drawn strokes, cities as glowing pins with labels in condensed caps, routes "
+                                "drawn with drawSVG and a moving marker, distance/elevation callouts. Motion: map pans and "
+                                "zooms (scale + translate on the map group), contour lines draw in layer by layer, pins "
+                                "drop with a ripple."},
+    "product_ad": {"name": "Iklan produk", "group": "resep", "bg": "#0F0F12", "surface": "#1C1C22", "ink": "#FFFFFF",
+                   "muted": "#A0A0AE", "accent": "#FF4D2E", "accent2": "#FFD166", "head": "Anton", "body": "Poppins",
+                   "radius": 22,
+                   "desc": "Promo produk/UMKM: produk sebagai bintang, harga, manfaat, CTA",
+                   "direction": "High-energy product ad. The product is the hero: draw it as a clean SVG (box, bottle, "
+                                "phone, food, gadget — whatever the script sells) centered on a glowing pedestal or spotlight, "
+                                "with 3-4 benefit callouts that pop around it, a big price/discount badge that stamps in, "
+                                "and a final CTA button that pulses. Motion: fast, punchy cuts within the scene (snappy "
+                                "power4.out), kinetic typography for claims, light sweeps across the product, rating stars "
+                                "filling in."},
 }
+RECIPES = [k for k, v in STYLES.items() if v.get("group") == "resep"]
 ENGINES = {"auto": "Otomatis (Claude Code bila ada, selain itu AI di Pengaturan)", "claude": "Claude (Claude Code)",
            "codex": "Codex CLI (langganan ChatGPT)", "gemini": "Gemini CLI (gratis, akun Google)", "qwen": "Qwen Code",
            "opencode": "opencode (model pilihan, ada yang gratis)", "llm": "AI di Pengaturan (Gemini, OpenRouter, dll.)"}
@@ -50,15 +122,35 @@ CSP = ("default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 
 VERSION = "m2"          # ubah bila aturan/prompt berubah agar cache kode lama tidak dipakai
 
 
-def design(style_id: str) -> dict:
-    d = dict(STYLES.get(style_id) or STYLES["clean"])
-    d.pop("name", None)
-    return d
+TOKENS = ("bg", "surface", "ink", "muted", "accent", "accent2", "head", "body", "radius")
+
+
+def _style(style_id: str, custom: dict | None = None) -> dict:
+    """Gaya lengkap: bawaan, resep, atau gaya sendiri (custom, mis. dari gambar contoh)."""
+    base = dict(STYLES.get(style_id) or STYLES["clean"])
+    if style_id == "custom" and custom:
+        base = {**STYLES["clean"], **{k: v for k, v in custom.items() if k in TOKENS + ("name", "direction")}}
+    return base
+
+
+def design(style_id: str, custom: dict | None = None) -> dict:
+    d = _style(style_id, custom)
+    return {k: d[k] for k in TOKENS if k in d}
+
+
+def style_key(style_id: str, custom: dict | None = None, note: str = "") -> str:
+    """Kunci cache gaya: gaya sendiri/catatan gaya ikut menentukan kode animasi."""
+    if style_id != "custom" and not note:
+        return style_id
+    raw = json.dumps([style_id, custom or {}, note], sort_keys=True, ensure_ascii=False)
+    return f"{style_id}:{hashlib.sha1(raw.encode()).hexdigest()[:10]}"
 
 
 def public() -> dict:
-    return {"styles": {k: {"name": v["name"], "bg": v["bg"], "accent": v["accent"], "accent2": v["accent2"], "ink": v["ink"]}
-                       for k, v in STYLES.items()}, "engines": ENGINES}
+    return {"styles": {k: {"name": v["name"], "bg": v["bg"], "accent": v["accent"], "accent2": v["accent2"], "ink": v["ink"],
+                           "surface": v["surface"], "head": v["head"], "group": v.get("group", "dasar"),
+                           "desc": v.get("desc", "")}
+                       for k, v in STYLES.items()}, "engines": ENGINES, "recipes": RECIPES, "fonts": FONTS}
 
 
 # ---------------------------------------------------------------- prompt
@@ -70,7 +162,7 @@ CANVAS: {W}x{H} px at 30 fps. Each scene renders alone inside a container that a
 (position:absolute; inset:0; background:var(--bg); color:var(--ink)). The app adds scene transitions, the narration
 audio, background music{captions_note}.
 
-DESIGN SYSTEM ("{style_name}"). Use these CSS variables; do not invent other colors except tints/transparency of them:
+{direction}DESIGN SYSTEM ("{style_name}"). Use these CSS variables; do not invent other colors except tints/transparency of them:
 --bg {bg}, --surface {surface}, --ink {ink}, --muted {muted}, --accent {accent}, --accent2 {accent2},
 --font-head ("{head}"), --font-body ("{body}"), --radius, --u (1% of the shorter canvas side: size everything with
 calc(var(--u)*N)). Ready-made classes: .center (full-canvas flex column, centered) .stack .row .title .subtitle .kicker
@@ -121,9 +213,11 @@ html: markup only (no <script>, no <style>). css: rules for this scene only (the
 your own classes; plain declarations at the top level style the scene container). js: the timeline code."""
 
 
-def system_prompt(style_id: str, W: int, H: int, lang: str, captions: bool) -> str:
-    d = STYLES.get(style_id) or STYLES["clean"]
-    return SYSTEM.format(
+def system_prompt(style_id: str, W: int, H: int, lang: str, captions: bool, custom: dict | None = None) -> str:
+    d = _style(style_id, custom)
+    direction = (f"ART DIRECTION (follow it in every scene; it defines the look): {d['direction']}\n\n"
+                 if d.get("direction") else "")
+    return SYSTEM.format(direction=direction,
         W=W, H=H, style_name=d["name"], bg=d["bg"], surface=d["surface"], ink=d["ink"], muted=d["muted"], accent=d["accent"],
         accent2=d["accent2"], head=d["head"], body=d["body"], fonts=", ".join(f'"{f}"' for f in FONTS),
         lang="Bahasa Indonesia" if lang == "id" else "English",
@@ -136,7 +230,8 @@ def _scene_brief(sc: dict) -> str:
     words = " ".join(f"{w['t']}@{w['s']:.1f}" for w in sc.get("words", [])[:80])
     return (f"- id: {sc['sid']} | duration: {sc['dur']:.1f} s\n  narration: {sc['narration']}\n"
             f"  suggested on-screen headline: {sc.get('heading') or '-'}\n"
-            f"  visual direction: {sc.get('prompt') or '-'}\n  word timings (word@second): {words or '-'}")
+            f"  visual direction: {sc.get('prompt') or '-'}\n  word timings (word@second): {words or '-'}"
+            + (f"\n  CLIENT REVISION for this scene (apply it): {sc['note']}" if sc.get("note") else ""))
 
 
 def user_prompt(title: str, topic: str, scenes: list[dict], total: int, note: str = "") -> str:
@@ -267,20 +362,24 @@ def fallback_code(sc: dict) -> dict:
 # ---------------------------------------------------------------- pembuatan + cache
 def cache_key(sc: dict, style_id: str, W: int, H: int, lang: str, captions: bool, engine: str) -> str:
     raw = json.dumps([VERSION, sc.get("narration"), sc.get("heading"), sc.get("prompt"), round(sc["dur"], 1), style_id, W, H, lang,
-                      captions, engine, sc.get("rev", 0), [(w["t"], round(w["s"], 1)) for w in sc.get("words", [])]],
+                      captions, engine, sc.get("rev", 0), [(w["t"], round(w["s"], 1)) for w in sc.get("words", [])],
+                      sc.get("note", "")],
                      ensure_ascii=False)
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:14]
 
 
 def generate(scenes: list[dict], *, title: str, topic: str, style_id: str, W: int, H: int, lang: str, captions: bool,
-             engine: str, adir: Path, client_factory, progress_cb=None) -> dict[str, dict]:
-    """Kode animasi untuk adegan-adegan (sid -> {html, css, js}). Memakai cache di folder aset."""
+             engine: str, adir: Path, client_factory, progress_cb=None, custom: dict | None = None,
+             note: str = "") -> dict[str, dict]:
+    """Kode animasi untuk adegan-adegan (sid -> {html, css, js}). Memakai cache di folder aset.
+    note: arahan untuk semua adegan (mis. kode adegan contoh yang sudah disetujui sebagai rujukan gaya)."""
     eng = engine_name(engine)
-    system = system_prompt(style_id, W, H, lang, captions)
+    system = system_prompt(style_id, W, H, lang, captions, custom)
+    skey = style_key(style_id, custom, note)
     out: dict[str, dict] = {}
     todo = []
     for sc in scenes:
-        p = adir / f"motion_{cache_key(sc, style_id, W, H, lang, captions, eng)}.json"
+        p = adir / f"motion_{cache_key(sc, skey, W, H, lang, captions, eng)}.json"
         sc["_cache"] = p
         if p.is_file():
             try:
@@ -298,7 +397,7 @@ def generate(scenes: list[dict], *, title: str, topic: str, style_id: str, W: in
         part = todo[k:k + chunk]
         if progress_cb:
             progress_cb(k / len(todo), f"Menulis animasi adegan {k + 1}–{k + len(part)} dari {len(todo)}")
-        prompt = user_prompt(title, topic, part, len(scenes))
+        prompt = user_prompt(title, topic, part, len(scenes), note)
         got: dict = {}
         for attempt in range(2):
             try:
@@ -352,7 +451,7 @@ def repair(sc: dict, code: dict, error: str, system: str, eng: str, client) -> d
 
 
 def fix_many(problems: list[tuple[dict, dict, str]], *, style_id: str, W: int, H: int, lang: str, captions: bool,
-             engine: str, client_factory) -> dict[str, dict]:
+             engine: str, client_factory, custom: dict | None = None, note: str = "") -> dict[str, dict]:
     """Perbaikan setelah adegan diuji di browser render."""
     if not problems:
         return {}
@@ -361,7 +460,7 @@ def fix_many(problems: list[tuple[dict, dict, str]], *, style_id: str, W: int, H
         client = client_factory() if eng == "llm" else None
     except ClipAgentError:
         return {}
-    return repair_many(problems, system_prompt(style_id, W, H, lang, captions), eng, client)
+    return repair_many(problems, system_prompt(style_id, W, H, lang, captions, custom), eng, client)
 
 
 def save_cache(sc: dict, code: dict) -> None:

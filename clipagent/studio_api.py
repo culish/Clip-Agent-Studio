@@ -13,12 +13,20 @@ from .utils import ClipAgentError
 
 STUDIO_KINDS = ("remake_script", "remake_assets", "remake_render", "character_images", "kolase_storyboard", "kolase_render",
                 "kolase_paket", "kolase_preview", "kolase_clip", "kanal", "kanal_apply_edit",
-                "film_setup", "film_make", "film_revise", "reel_make", "anim3d_make", "anim3d_render")
+                "film_setup", "film_make", "film_revise", "reel_make", "anim3d_make", "anim3d_render",
+                "ms_concepts", "ms_style", "ms_script", "ms_voice", "ms_render", "ms_revise", "ms_variant")
 
 
 # ---------------------------------------------------------------- job
 def validate_job(body: dict, out_dir: Path) -> None:
     kind = body.get("kind")
+    if kind and kind.startswith("ms_"):                  # Motion bertahap
+        from . import mstudio
+        try:
+            mstudio.validate(body, out_dir)
+        except ClipAgentError as exc:
+            raise ValueError(str(exc)) from exc
+        return
     if kind in ("anim3d_make", "anim3d_render"):
         from . import anim3d
         from .animation import remotion_status
@@ -127,6 +135,9 @@ def validate_job(body: dict, out_dir: Path) -> None:
 
 
 def run_job(kind: str, opts: dict, out_dir: Path) -> dict:
+    if kind.startswith("ms_"):
+        from . import mstudio
+        return mstudio.run(kind, opts, out_dir)
     if kind in ("anim3d_make", "anim3d_render"):
         from . import anim3d
         if kind == "anim3d_render":
@@ -179,7 +190,8 @@ def studio_meta(out_dir: Path) -> dict:
     from .animation import PRESETS, remotion_status
     from . import agents, broll, motion, themes
     return {
-        "engines": tts.engines(), "voices": {"gemini": tts.GEMINI_VOICES, "edge": tts.EDGE_VOICES},
+        "engines": tts.engines(), "voices": {"gemini": tts.GEMINI_VOICES, "edge": tts.EDGE_VOICES,
+                                             "elevenlabs": tts.eleven_voices()},
         "default_voice": tts.DEFAULT_VOICE, "visuals": remake.VISUALS, "lengths": remake.LENGTHS,
         "art_styles": {k: v[0] for k, v in characters.ART_STYLES.items()},
         "presets": {k: {"name": v["name"], "desc": v["desc"], "style": v["style"]} for k, v in PRESETS.items()},
@@ -275,6 +287,15 @@ def all_videos(out_dir: Path) -> list[dict]:
 
 # ---------------------------------------------------------------- routing
 def handle_get(h, p: str, q) -> bool:
+    if p == "/api/mstudio":
+        from . import mstudio
+        h._json({**mstudio.meta(), "items": mstudio.list_all(h.out_dir)})
+        return True
+    m = re.fullmatch(r"/api/mstudio/([a-f0-9]{10})", p)
+    if m:
+        from . import mstudio
+        h._json(mstudio.view(h.out_dir, remake.load(h.out_dir, m.group(1))))
+        return True
     if p == "/api/anim3d":
         from . import anim3d
         h._json({**anim3d.public(), "recent": anim3d.recent(h.out_dir)})
@@ -402,6 +423,33 @@ def handle_get(h, p: str, q) -> bool:
 
 def handle_post(h, p: str, body: dict) -> bool:
     out = h.out_dir
+    if p.startswith("/api/mstudio"):                    # Motion bertahap
+        from . import mstudio
+        if p == "/api/mstudio":
+            h._json(mstudio.view(out, mstudio.new(out, body)), 201)
+            return True
+        m = re.fullmatch(r"/api/mstudio/([a-f0-9]{10})/(pick|approve|goto|restore|script|image|delete)", p)
+        if not m:
+            return False
+        pid, act = m.groups()
+        if act == "delete":
+            remake.delete(out, pid)
+            h._json({"ok": True})
+            return True
+        if act == "pick":
+            proj = mstudio.pick(out, pid, int(body.get("concept", -1)))
+        elif act == "approve":
+            proj = mstudio.approve(out, pid, str(body.get("step") or ""))
+        elif act == "goto":
+            proj = mstudio.goto(out, pid, str(body.get("step") or ""))
+        elif act == "restore":
+            proj = mstudio.restore(out, pid, int(body.get("version", 0)))
+        elif act == "script":
+            proj = mstudio.save_script(out, pid, body)
+        else:
+            proj = mstudio.set_image(out, pid, str(body.get("image") or ""))
+        h._json(mstudio.view(out, proj))
+        return True
     if p == "/api/anim3d/blender":
         from . import anim3d
         h._json(anim3d.save_blender_path(str(body.get("path") or "")))

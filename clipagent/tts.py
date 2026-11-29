@@ -1,8 +1,10 @@
 """Suara narasi (text-to-speech) untuk video buatan ulang.
 
-Dua mesin:
-- "gemini": Gemini TTS lewat Interactions API (butuh GEMINI_API_KEY). 30 suara bawaan, multibahasa.
-- "edge":   Microsoft Edge Read Aloud lewat paket `edge-tts` (gratis, tanpa key, butuh internet).
+Tiga mesin:
+- "gemini":     Gemini TTS lewat Interactions API (butuh GEMINI_API_KEY). 30 suara bawaan, multibahasa.
+- "edge":       Microsoft Edge Read Aloud lewat paket `edge-tts` (gratis, tanpa key, butuh internet).
+- "elevenlabs": ElevenLabs (butuh ELEVENLABS_API_KEY; ada paket gratis). Suara bawaan + suara/klon di akun Anda,
+                waktu tiap huruf dari endpoint /with-timestamps.
 Hasil disimpan sebagai WAV 48 kHz mono + waktu tiap kata (untuk caption karaoke).
 """
 from __future__ import annotations
@@ -41,7 +43,14 @@ EDGE_VOICES = {
     "id-ID-ArdiNeural": "Ardi, pria (Indonesia)",
     "id-ID-GadisNeural": "Gadis, wanita (Indonesia)",
 }
-DEFAULT_VOICE = {"gemini": "Puck", "edge": "en-US-AndrewMultilingualNeural"}
+ELEVEN_VOICES = {                                      # suara bawaan ElevenLabs (premade); suara akun ditambahkan otomatis
+    "pNInz6obpgDQGcFmaJgB": "Adam, pria, dalam", "ErXwobaYiN019PkySvjV": "Antoni, pria, hangat",
+    "TxGEqnHWrfWFTfGW9XjX": "Josh, pria, muda", "VR6AewLTigWG4xSOukaG": "Arnold, pria, tegas",
+    "yoZ06aMxZJJ28mfd3POQ": "Sam, pria, serak", "21m00Tcm4TlvDq8ikWAM": "Rachel, wanita, tenang",
+    "EXAVITQu4vr4xnAVfmyb": "Sarah, wanita, lembut", "MF3mGyEYCl7XYWbV9V6O": "Elli, wanita, ceria",
+    "AZnzlk1XvdvUeBnXmlld": "Domi, wanita, kuat",
+}
+DEFAULT_VOICE = {"gemini": "Puck", "edge": "en-US-AndrewMultilingualNeural", "elevenlabs": "pNInz6obpgDQGcFmaJgB"}
 _BLOCKED: dict[str, float] = {}
 
 
@@ -55,15 +64,54 @@ def edge_available() -> bool:
     return importlib.util.find_spec("edge_tts") is not None
 
 
+def eleven_key() -> str:
+    return os.getenv("ELEVENLABS_API_KEY") or os.getenv("XI_API_KEY") or ""
+
+
+def eleven_base() -> str:
+    return (os.getenv("ELEVENLABS_BASE_URL") or "https://api.elevenlabs.io").rstrip("/")
+
+
+def eleven_model() -> str:
+    return os.getenv("ELEVENLABS_MODEL") or "eleven_multilingual_v2"
+
+
+_EL_CACHE: dict = {"at": 0.0, "voices": {}}
+
+
+def eleven_voices() -> dict:
+    """Suara ElevenLabs: bawaan + suara di akun (klon, Voice Library) bila key ada. Daftar akun di-cache 30 menit."""
+    out = dict(ELEVEN_VOICES)
+    key = eleven_key()
+    if not key:
+        return out
+    if time.time() - _EL_CACHE["at"] > 1800:
+        import requests
+        try:
+            r = requests.get(f"{eleven_base()}/v1/voices", headers={"xi-api-key": key}, timeout=15)
+            if r.ok:
+                got = {}
+                for v in r.json().get("voices") or []:
+                    lab = v.get("labels") or {}
+                    desc = ", ".join(x for x in (lab.get("gender"), lab.get("accent"), lab.get("description")) if x)
+                    got[v["voice_id"]] = f"{v.get('name', v['voice_id'])}" + (f", {desc}" if desc else "") + \
+                        (" (akun Anda)" if v.get("category") in ("cloned", "generated", "professional") else "")
+                _EL_CACHE.update(at=time.time(), voices=got)
+        except Exception:                                  # noqa: BLE001 - daftar suara hanya pelengkap
+            _EL_CACHE["at"] = time.time() - 1500
+    out.update(_EL_CACHE["voices"])
+    return out
+
+
 def engines() -> dict:
-    return {"gemini": bool(api_key()), "edge": edge_available()}
+    return {"gemini": bool(api_key()), "edge": edge_available(), "elevenlabs": bool(eleven_key())}
 
 
 def pick_engine(engine: str) -> str:
     ok = engines()
     if engine in ok and ok[engine]:
         return engine
-    for e in ("gemini", "edge"):
+    for e in ("gemini", "edge", "elevenlabs"):
         if ok[e]:
             if engine and engine != e:
                 log(f"Mesin suara '{engine}' tidak tersedia; memakai '{e}'.")
@@ -243,6 +291,61 @@ def _edge(text: str, voice: str, style: str, tmp: Path) -> list[dict]:
                          "beberapa menit lagi, atau pakai suara Gemini.")
 
 
+def _eleven(text: str, voice: str, style: str, tmp: Path) -> list[dict]:
+    """ElevenLabs text-to-speech dengan waktu per huruf; kembalikan waktu per kata."""
+    import base64
+
+    import requests
+    st = (style or "").lower()
+    settings = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True}
+    if re.search(r"santai|tenang|calm|relax|soft|lembut", st):
+        settings.update(stability=0.65, style=0.05)
+    elif re.search(r"semangat|energi|excit|hype|dramat|ceria|lively", st):
+        settings.update(stability=0.32, style=0.45)
+    body = {"text": text, "model_id": eleven_model(), "voice_settings": settings}
+    url = f"{eleven_base()}/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128"
+    last = ""
+    for attempt in range(3):
+        try:
+            r = requests.post(url, headers={"xi-api-key": eleven_key(), "Content-Type": "application/json"},
+                              json=body, timeout=180)
+        except requests.RequestException as exc:
+            last = f"koneksi gagal ({type(exc).__name__})"
+            time.sleep(3 * (attempt + 1))
+            continue
+        if r.status_code == 401:
+            raise ClipAgentError("ElevenLabs menolak API key. Periksa ELEVENLABS_API_KEY di Pengaturan.")
+        if r.status_code in (402, 403) or "quota" in r.text.lower():
+            raise ClipAgentError("Kuota ElevenLabs habis atau suara ini butuh paket berbayar. "
+                                 f"({r.text[:160]})")
+        if r.status_code == 429 or r.status_code >= 500:
+            last = f"HTTP {r.status_code}"
+            time.sleep(5 * (attempt + 1))
+            continue
+        if not r.ok:
+            raise ClipAgentError(f"ElevenLabs menolak permintaan (HTTP {r.status_code}): {r.text[:200]}")
+        data = r.json()
+        tmp.write_bytes(base64.b64decode(data.get("audio_base64") or ""))
+        al = data.get("alignment") or data.get("normalized_alignment") or {}
+        chars, starts, ends = al.get("characters") or [], al.get("character_start_times_seconds") or [], \
+            al.get("character_end_times_seconds") or []
+        words, cur, s0, e0 = [], "", None, 0.0
+        for ch, a, b in zip(chars, starts, ends):
+            if ch.isspace():
+                if cur.strip():
+                    words.append({"t": cur.strip(), "s": round(s0, 3), "e": round(e0, 3)})
+                cur, s0 = "", None
+                continue
+            if s0 is None:
+                s0 = float(a)
+            cur += ch
+            e0 = float(b)
+        if cur.strip() and s0 is not None:
+            words.append({"t": cur.strip(), "s": round(s0, 3), "e": round(e0, 3)})
+        return words
+    raise ClipAgentError(f"ElevenLabs tidak merespons: {last}")
+
+
 def synthesize(text: str, voice: str, engine: str, style: str, cache_dir: Path, _fallback: bool = True) -> dict:
     """Buat narasi untuk satu adegan. Mengembalikan {'file', 'duration', 'words', 'engine', 'voice'} (di-cache)."""
     text = re.sub(r"\s+", " ", text or "").strip()
@@ -251,10 +354,14 @@ def synthesize(text: str, voice: str, engine: str, style: str, cache_dir: Path, 
     engine = pick_engine(engine)
     if engine == "gemini" and _BLOCKED.get("gemini", 0) > time.time() and edge_available():
         engine = "edge"                                   # kuota Gemini baru saja habis
-    voices = GEMINI_VOICES if engine == "gemini" else EDGE_VOICES
-    if voice not in voices:
-        voice = edge_default(text) if engine == "edge" else DEFAULT_VOICE[engine]
-    model = tts_models()[0] if engine == "gemini" else "edge"
+    if engine == "elevenlabs":
+        if not re.fullmatch(r"[A-Za-z0-9]{8,40}", voice or ""):
+            voice = DEFAULT_VOICE["elevenlabs"]
+    else:
+        voices = GEMINI_VOICES if engine == "gemini" else EDGE_VOICES
+        if voice not in voices:
+            voice = edge_default(text) if engine == "edge" else DEFAULT_VOICE[engine]
+    model = tts_models()[0] if engine == "gemini" else eleven_model() if engine == "elevenlabs" else "edge"
     key = hashlib.sha1(json.dumps([engine, voice, style, text, model]).encode()).hexdigest()[:14]
     cache_dir.mkdir(parents=True, exist_ok=True)
     wav, meta_path = cache_dir / f"vo_{key}.wav", cache_dir / f"vo_{key}.json"
@@ -276,6 +383,15 @@ def synthesize(text: str, voice: str, engine: str, style: str, cache_dir: Path, 
                 raise
             log(f"  Suara Gemini gagal ({str(exc).splitlines()[0][:160]}); memakai suara Edge (gratis) untuk narasi ini.")
             return synthesize(text, edge_default(text), "edge", style, cache_dir, False)
+    elif engine == "elevenlabs":
+        try:
+            words = _eleven(text, voice, style, tmp)
+        except ClipAgentError as exc:
+            alt = "edge" if edge_available() else "gemini" if api_key() else ""
+            if not (_fallback and alt):
+                raise
+            log(f"  {str(exc).splitlines()[0][:200]} Memakai suara {alt.capitalize()} untuk narasi ini.")
+            return synthesize(text, edge_default(text) if alt == "edge" else "", alt, style, cache_dir, False)
     else:
         try:
             words = _edge(text, voice, style, tmp)
