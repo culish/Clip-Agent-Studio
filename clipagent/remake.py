@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 
 from . import broll, characters, motion, music, themes, tts, videogen
-from .animation import PRESETS, _AssetServer, _run_remotion, resolve_style
+from .animation import PRESETS, RemotionError, _AssetServer, _run_remotion, resolve_style
 from .config import Settings
 from .download import fetch_source_text, is_url
 from .gemini import QuotaError
@@ -571,6 +571,7 @@ def build_assets(out_dir: Path, pid: str, p0: float = 0.0, p1: float = 1.0) -> d
         item["words"] = v["words"]
         item["vo_duration"] = v["duration"]
         items.append(item)
+    repair_videos(items, adir, W, H)
     if st.get("sfx"):                                    # efek suara per adegan (ElevenLabs atau bawaan)
         from . import sfx
         for sc, it in zip(scenes, items):
@@ -986,6 +987,66 @@ def _narration(adir: Path, items: list[dict]) -> tuple[Path, list[dict], list[li
     return out, words, speech
 
 
+def drop_video(it: dict, adir: Path) -> str:
+    """Ganti video adegan yang tidak bisa dibaca dengan gambar diamnya (atau kartu teks). Mengembalikan penggantinya."""
+    vid = it.pop("video", None)
+    if it.get("kind") == "stock":                         # video stoknya tidak dipakai lagi
+        it.pop("credit", None)
+    if it.get("image") and (adir / it["image"]).is_file():
+        return "gambar AI-nya"
+    if vid:
+        cap = cv2.VideoCapture(str(adir / vid))
+        cap.set(cv2.CAP_PROP_POS_MSEC, 500)
+        ok, fr = cap.read()
+        cap.release()
+        if ok and fr is not None:
+            name = f"still_{Path(vid).stem}.jpg"
+            cv2.imwrite(str(adir / name), fr, [cv2.IMWRITE_JPEG_QUALITY, 90])
+            it["image"] = name
+            return "gambar diam dari videonya"
+    if it.get("thumb") and (adir / it["thumb"]).is_file():
+        it["image"] = it["thumb"]
+        return "gambar kecilnya"
+    it["kind"] = "text"
+    return "kartu teks"
+
+
+def repair_videos(items: list[dict], adir: Path, W: int, H: int) -> None:
+    """Periksa semua video adegan sebelum dirender. File terpotong/rusak dibuat ulang dari aslinya;
+    bila tetap gagal, adegan itu memakai gambar diam agar render tidak berhenti di tengah."""
+    for i, it in enumerate(items):
+        if not it.get("video"):
+            continue
+        p = adir / it["video"]
+        if videogen.video_ok(p, it["dur"]):
+            continue
+        src = videogen.source_of(p)
+        if src:
+            log(f"  Adegan {i + 1}: file video rusak atau terpotong; menyiapkan ulang.")
+            try:
+                p.unlink(missing_ok=True)
+                videogen.fit_clip(src, it["dur"], W, H, p)
+                continue
+            except (ClipAgentError, OSError) as exc:
+                log(f"  Adegan {i + 1}: {str(exc).splitlines()[0][:160]}")
+        log(f"  Adegan {i + 1}: video tidak bisa dibaca; memakai {drop_video(it, adir)}.")
+
+
+def _video_scene_at(scenes: list[dict], exc: RemotionError) -> int | None:
+    """Adegan video penyebab galat Remotion: dari URL file di pesannya, atau adegan video terdekat dengan frame galat
+    (adegan berikutnya sudah dimuat selama transisi, jadi galat bisa muncul sedikit sebelum adegannya mulai)."""
+    vids = [(j, s_) for j, s_ in enumerate(scenes) if s_.get("video")]
+    for j, s_ in vids:
+        if s_["video"] in str(exc) or s_["video"] in exc.detail:
+            return j
+    if exc.frame is None:
+        return None
+    t = exc.frame / 30
+    near = [(abs(t - s_["start"]) if t < s_["start"] else 0.0, j) for j, s_ in vids
+            if s_["start"] - 2.0 <= t < s_["start"] + s_["dur"] + 0.1]
+    return min(near)[1] if near else None
+
+
 def render(out_dir: Path, pid: str) -> dict:
     proj = load(out_dir, pid)
     st, script = proj["settings"], proj["script"]
@@ -1005,50 +1066,60 @@ def render(out_dir: Path, pid: str) -> dict:
     lang = "en" if st["audience"] == "us" else "id"
     mtrack = music.track(st.get("music", "auto"), total + 0.5, adir, script.get("mood", "santai"))
     with _AssetServer(out_dir) as srv:
-        scenes, t = [], 0.0
-        for sc, it in zip(res["scenes"], items):
-            s = {"start": round(t, 3), "dur": it["dur"], "heading": sc["heading"], "bubble": "", "sfx": "",
-                 "camera": sc["camera"] if not it.get("video") else "static", "transition": sc["transition"]}
-            if it.get("video"):
-                s["video"], s["videoFrom"] = srv.url(adir / it["video"]), 0
-            elif it.get("image"):
-                s["image"] = srv.url(adir / it["image"])
-            elif it["kind"] == "tema" and it.get("art"):
-                s["art"] = it["art"]
-            if it.get("motion") and not it.get("image"):
-                s.update(motion=it["motion"], sceneWords=it.get("sceneWords", []), motionId=f"s{len(scenes) + 1}", lang=lang,
-                         camera="static")
-                if it.get("motionData") is not None:
-                    s["motionData"] = _resolve_assets(it["motionData"], srv, adir)
-            scenes.append(s)
-            t += it["dur"]
-        props = {"fps": 30, "width": W, "height": H, "duration": total, "audio": srv.url(narration),
-                 "audioParts": [{"at": 0, "from": 0, "to": total}], "scenes": scenes, "words": words,
-                 "hook": script.get("title", "") if st.get("hook") else "", "progressBar": bool(st.get("progress_bar")),
-                 "style": style, "speech": speech}
-        if has_motion:
-            props["motionDesign"] = mdesign(st)
-        sfx_parts = [{"src": srv.url(adir / it["sfx"]), "at": round(sc_["start"] + 0.05, 3), "volume": 0.55}
-                     for sc_, it in zip(scenes, items) if it.get("sfx") and (adir / it["sfx"]).is_file()]
-        if sfx_parts:
-            props["sfxAudio"] = sfx_parts
-        if mtrack:
-            silent = st.get("voice_mode") == "none"         # tanpa suara: musik jadi suara utama
-            props["music"] = {"src": srv.url(mtrack), "volume": max(0.8, float(st.get("music_volume", 0.35))) if silent
-                              else float(st.get("music_volume", 0.35)), "duck": 1.0 if silent else 0.28}
-        if theme:
-            props["theme"] = {"id": theme, "overlays": themes.THEMES[theme]["overlays"]}
-            if theme == "kaset":                         # gelombang suara mengikuti narasi
-                props["theme"]["levels"] = themes.audio_levels(narration, 30, tts.read_wav)
-        name = f"video_{time.strftime('%Y%m%d_%H%M%S')}_{slugify(script.get('title') or 'video', 30)}.mp4"
-        out = d / name
-        tmp = d / (name + ".part.mp4")
-        try:
-            _run_remotion({"mode": "video", "props": props, "output": str(tmp.resolve()), "crf": 21},
-                          0.55, 0.99, "Merender dengan Remotion")
-        except BaseException:
-            tmp.unlink(missing_ok=True)
-            raise
+        for attempt in (1, 2):
+            scenes, t = [], 0.0
+            for sc, it in zip(res["scenes"], items):
+                s = {"start": round(t, 3), "dur": it["dur"], "heading": sc["heading"], "bubble": "", "sfx": "",
+                     "camera": sc["camera"] if not it.get("video") else "static", "transition": sc["transition"]}
+                if it.get("video"):
+                    s["video"], s["videoFrom"] = srv.url(adir / it["video"]), 0
+                elif it.get("image"):
+                    s["image"] = srv.url(adir / it["image"])
+                elif it["kind"] == "tema" and it.get("art"):
+                    s["art"] = it["art"]
+                if it.get("motion") and not it.get("image"):
+                    s.update(motion=it["motion"], sceneWords=it.get("sceneWords", []), motionId=f"s{len(scenes) + 1}", lang=lang,
+                             camera="static")
+                    if it.get("motionData") is not None:
+                        s["motionData"] = _resolve_assets(it["motionData"], srv, adir)
+                scenes.append(s)
+                t += it["dur"]
+            props = {"fps": 30, "width": W, "height": H, "duration": total, "audio": srv.url(narration),
+                     "audioParts": [{"at": 0, "from": 0, "to": total}], "scenes": scenes, "words": words,
+                     "hook": script.get("title", "") if st.get("hook") else "", "progressBar": bool(st.get("progress_bar")),
+                     "style": style, "speech": speech}
+            if has_motion:
+                props["motionDesign"] = mdesign(st)
+            sfx_parts = [{"src": srv.url(adir / it["sfx"]), "at": round(sc_["start"] + 0.05, 3), "volume": 0.55}
+                         for sc_, it in zip(scenes, items) if it.get("sfx") and (adir / it["sfx"]).is_file()]
+            if sfx_parts:
+                props["sfxAudio"] = sfx_parts
+            if mtrack:
+                silent = st.get("voice_mode") == "none"         # tanpa suara: musik jadi suara utama
+                props["music"] = {"src": srv.url(mtrack), "volume": max(0.8, float(st.get("music_volume", 0.35))) if silent
+                                  else float(st.get("music_volume", 0.35)), "duck": 1.0 if silent else 0.28}
+            if theme:
+                props["theme"] = {"id": theme, "overlays": themes.THEMES[theme]["overlays"]}
+                if theme == "kaset":                         # gelombang suara mengikuti narasi
+                    props["theme"]["levels"] = themes.audio_levels(narration, 30, tts.read_wav)
+            name = f"video_{time.strftime('%Y%m%d_%H%M%S')}_{slugify(script.get('title') or 'video', 30)}.mp4"
+            out = d / name
+            tmp = d / (name + ".part.mp4")
+            try:
+                _run_remotion({"mode": "video", "props": props, "output": str(tmp.resolve()), "crf": 21},
+                              0.55, 0.99, "Merender dengan Remotion")
+                break
+            except RemotionError as exc:
+                tmp.unlink(missing_ok=True)
+                # galat di adegan video (file tidak bisa dibaca Remotion): adegan itu pakai gambar diam, render diulang
+                k = _video_scene_at(scenes, exc)
+                if attempt == 2 or k is None:
+                    raise
+                log(f"  Adegan {k + 1}: video tidak bisa dibaca Remotion; memakai {drop_video(items[k], adir)}, "
+                    "lalu merender ulang.")
+            except BaseException:
+                tmp.unlink(missing_ok=True)
+                raise
     tmp.replace(out)
     credits = sorted({it["credit"] for it in items if it.get("credit")})
     proj = load(out_dir, pid)

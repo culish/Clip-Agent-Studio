@@ -7,6 +7,7 @@ Perkiraan harga: sekitar US$0,10 per detik video 720p (lihat ai.google.dev/gemin
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -63,15 +64,62 @@ def generate_clip(prompt: str, image: np.ndarray | None, aspect: str, cache_dir:
     return out
 
 
+_OK_CACHE: dict[tuple, bool] = {}
+
+
+def video_ok(path: Path, need: float = 0.0) -> bool:
+    """File video utuh dan bisa dibaca sampai detik yang dibutuhkan (bukan file terpotong atau rusak)."""
+    try:
+        stt = path.stat()
+    except OSError:
+        return False
+    key = (str(path), stt.st_size, stt.st_mtime, round(need, 2))
+    if key in _OK_CACHE:
+        return _OK_CACHE[key]
+    ok = False
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=codec_name:format=duration", "-of", "json", str(path)],
+                           capture_output=True, text=True, timeout=60)
+        info = json.loads(r.stdout or "{}")
+        dur = float(info.get("format", {}).get("duration") or 0)
+        if r.returncode == 0 and info.get("streams") and dur >= need - 0.05:
+            t = max(0.0, (need or dur) - 0.7)                 # baca bagian akhir: file terpotong gagal di sini
+            r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(path), "-t", "0.7",
+                                "-f", "null", "-"], capture_output=True, text=True, timeout=120)
+            ok = r.returncode == 0 and not r.stderr.strip()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        ok = False
+    _OK_CACHE[key] = ok
+    return ok
+
+
 def fit_clip(src: Path, dur: float, width: int, height: int, dst: Path) -> Path:
-    """Sesuaikan klip (stok/AI) ke ukuran & durasi adegan: crop isi layar, 30 fps, tanpa audio, diulang bila pendek."""
-    if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
+    """Sesuaikan klip (stok/AI) ke ukuran & durasi adegan: crop isi layar, 30 fps, tanpa audio, diulang bila pendek.
+
+    Hasil ditulis ke file sementara lalu diganti namanya, jadi proses yang terputus tidak meninggalkan file rusak;
+    file lama yang terpotong/rusak dibuat ulang."""
+    if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime and video_ok(dst, dur):
         return dst
     vf = (f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
           f"fps=30,format=yuv420p")
+    tmp = dst.with_name(dst.stem + ".part.mp4")
     cmd = ["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-i", str(src), "-t", f"{dur + 0.5:.2f}",
-           "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)]
+           "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart", str(tmp)]
     r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode != 0 or not dst.is_file():
-        raise ClipAgentError(f"Gagal menyiapkan klip video: {r.stderr[-300:]}")
+    if r.returncode != 0 or not tmp.is_file() or not video_ok(tmp, dur):
+        tmp.unlink(missing_ok=True)
+        raise ClipAgentError(f"Gagal menyiapkan klip video: {(r.stderr or 'hasilnya rusak atau terlalu pendek')[-300:]}")
+    os.replace(tmp, dst)
     return dst
+
+
+def source_of(fit: Path) -> Path | None:
+    """File asli dari klip hasil fit_clip (nama fit_<asli>_<durasi>.mp4), bila masih ada."""
+    if not fit.name.startswith("fit_"):
+        return None
+    stem = fit.stem[4:].rsplit("_", 1)[0]
+    for p in sorted(fit.parent.glob(stem + ".*")):
+        if p.suffix.lower() in (".mp4", ".mov", ".webm", ".mkv", ".m4v") and ".part" not in p.name:
+            return p
+    return None

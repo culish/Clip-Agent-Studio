@@ -157,6 +157,40 @@ def remotion_status() -> dict:
     return {"node": bool(node), "installed": installed, "ready": bool(node) and installed, "hint": hint}
 
 
+class RemotionError(ClipAgentError):
+    """Render Remotion gagal. `frame` = frame tempat galat terjadi (bila diketahui)."""
+
+    def __init__(self, message: str, frame: int | None = None, detail: str = ""):
+        super().__init__(message)
+        self.frame = frame
+        self.detail = detail
+
+
+def remotion_failure(stdout_error: str, stderr: str, fps: float = 30) -> RemotionError:
+    """Ringkas galat Remotion: pesan aslinya + frame/detik, bukan 12 baris terakhir stack trace."""
+    msg, frame = "", None
+    try:
+        info = json.loads(stdout_error) if stdout_error else {}
+        msg, frame = str(info.get("message") or ""), info.get("frame")
+    except ValueError:
+        pass
+    if not msg:                                          # versi render.mjs lama: cari di stderr
+        m = re.search(r"^\s*(?:\w+)?Error: (.+)$", stderr, re.M)
+        msg = m.group(1).strip() if m else ""
+    if frame is None:
+        m = re.search(r"\bframe: (\d+)", stderr)
+        frame = int(m.group(1)) if m else None
+    if not msg:
+        msg = "\n".join(stderr.strip().splitlines()[-8:]) or "tanpa pesan"
+    where = f" di detik {frame / fps:.1f} (frame {frame})" if isinstance(frame, int) else ""
+    hint = ""
+    if re.search(r"extract|decod|moov|invalid data|no such file|status code|download|ffmpeg|compositor|\.mp4|\.webm|\.mov",
+                 msg, re.I):
+        hint = "\nSepertinya file video di bagian itu rusak atau tidak bisa dibaca Remotion."
+    return RemotionError(f"Remotion gagal merender{where}: {msg[:600]}{hint}", frame if isinstance(frame, int) else None,
+                         stderr)
+
+
 def _run_remotion(job: dict, p0: float, p1: float, stage: str) -> list[str]:
     """Jalankan render.mjs. Mengembalikan pesan MOTION_* dari halaman (galat kode animasi Motion AI)."""
     st = remotion_status()
@@ -169,10 +203,13 @@ def _run_remotion(job: dict, p0: float, p1: float, stage: str) -> list[str]:
     proc = subprocess.Popen([shutil.which("node"), "render.mjs", job_path], cwd=str(REMOTION_DIR),
                             stdout=subprocess.PIPE, stderr=err_file, text=True, encoding="utf-8", errors="replace")
     browser_logs: list[str] = []
+    error_line = ""
     try:
         for line in proc.stdout:
             key, _, val = line.strip().partition(" ")
-            if key == "PROGRESS":
+            if key == "ERROR":
+                error_line = val
+            elif key == "PROGRESS":
                 progress(p0 + (p1 - p0) * float(val or 0), stage)
             elif key == "BUNDLE":
                 progress(p0, "Menyiapkan Remotion (sekali saja)")
@@ -188,8 +225,10 @@ def _run_remotion(job: dict, p0: float, p1: float, stage: str) -> list[str]:
         proc.wait()
         if proc.returncode != 0:
             err_file.seek(0)
-            tail = "\n".join(err_file.read().decode("utf-8", "replace").strip().splitlines()[-12:])
-            raise ClipAgentError(f"Remotion gagal merender:\n{tail}")
+            stderr = err_file.read().decode("utf-8", "replace").strip()
+            for ln in stderr.splitlines()[:40]:            # rincian lengkap tetap ada di log
+                log(f"    {ln}")
+            raise remotion_failure(error_line, stderr, float((job.get("props") or {}).get("fps") or 30))
         return browser_logs
     finally:
         try:

@@ -12,6 +12,15 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const job = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const say = (k, v) => process.stdout.write(`${k} ${v}\n`);
+// Galat dikirim sebagai satu baris JSON agar Clip Agent menampilkan pesan aslinya, bukan ekor stack trace.
+const fail = (e) => {
+  const message = String((e && e.message) || e).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 4).join(" ").slice(0, 800);
+  say("ERROR", JSON.stringify({ message, frame: typeof e?.frame === "number" ? e.frame : null }));
+  console.error(e);
+  process.exit(1);
+};
+process.on("uncaughtException", fail);
+process.on("unhandledRejection", fail);
 
 // Bundle di-cache berdasarkan isi kode sumber, agar render berikutnya tidak perlu bundling ulang.
 const hashFiles = () => {
